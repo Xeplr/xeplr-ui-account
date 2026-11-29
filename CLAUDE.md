@@ -22,6 +22,9 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
 - `src/ProtectedRoute.jsx` (`page`/`roles` → `Navigate`, saves return path), `src/AccessGuard.jsx`, `src/returnTo.js`.
 - `src/authRoutes.jsx` — `MANIFEST` (key → path → Page → public/account/admin), `authRoutes(overrides)`, `authPath(key)`;
   admin paths come from `src/adminPaths.js` → `ADMIN_PAGES`.
+- `src/navGroups.js` — drawer layout, no React: `layoutDrawer(items, drawerGroups)` → `{ sections, bottom }` (flat when no groups;
+  `pin: 'bottom'` → bottom slot), `filterDrawerItems`, fold state (`isSectionOpen`, `toggleSection`, `read/writeSectionsOpen`, key
+  `xeplr-nav-groups-open`), `initialDrawerOpen`/`writeDrawerOpen` (grouped drawer starts open+docked, key `xeplr-nav-drawer-open`).
 - `src/adminApi.js` (users/roles/access toggles/menu items), `src/masterApi.js` (`MASTER_TYPES`, `/auth/api/admin/master/*`),
   `src/accessStates.js` (enabled/disabled/hidden cell logic, internal), `src/adminUrlState.js` (admin screens' URL keys, internal),
   `src/menuLabels.js` → `labelMenuItems(catalog, access)`, `src/qrCode.js` (`qrMatrix`), `src/push.js` (`enablePush`, `pushStatus`, …).
@@ -31,7 +34,7 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
   - Register / Forgot / Reset / Activate / Resend / Accept invite: `use<Name>Controller` → `<Name>Sample.jsx` → `<NAME>_RULES` → `<Name>Page`; `NotActivatedPage` has no controller
   - Account: `useChangePasswordController`, `useProfileController`, `useSignInSecurityController` (2FA, QR) → `ChangePasswordSample`, `ProfileSample`, `SignInSecuritySample` → `ProfilePage` also embeds security
   - Admin: `useUserRolesController` → `UserRolesMatrixSample`; `useAccessMatrixController` (biggest) → `AccessMatrixSample`; `useMasterSettingsController` → `MasterSettingsSample`; tabs in `AdminTabs.jsx`
-  - Nav: `useNavController` (drawer items via `labelMenuItems`, drawer width, notifications) → `NavTopSample` | `NavDrawer` (+ `NavFloatingSettings`, `AccountMenu`, `NotificationsBell`, `PushToggle`) → `NAV_RULES` → `NavPage` (memo)
+  - Nav: `useNavController` (drawer items via `labelMenuItems`, `drawerGroups` + fold state, drawer width, notifications) → `NavTopSample` | `NavDrawer` (+ `NavFloatingSettings`, `AccountMenu`, `NotificationsBell`, `PushToggle`) → `NAV_RULES` → `NavPage` (memo)
   - Push: `usePushController` → `PushToggle`; worker `sw/xeplr-push-sw.js`, served at root by `vite.js` → `xeplrPushWorker()`.
 - `src/native/` (`@xeplr/ui-account/native` via `native/index.js`): `storage.js` (`hydrateStorage` puts AsyncStorage behind
   `globalThis.localStorage`), `session.js` (`startSession`, `useSession`, `signIn`, `finishSecondStep`, `signOut`, `refreshAccess`),
@@ -52,6 +55,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - A new auth page/path → `authRoutes.jsx` → `MANIFEST` (+ `pages.jsx`, controller, design, `validateDesign.js` rules).
 - Required ids in a design (e.g. `xeplr-email`, `xeplr-password`) → `validateDesign.js` → `*_RULES`; sample must render them.
 - Sign-in steps / OTP / 2FA → `useLoginController.js`; settings page → `useSignInSecurityController.js`.
+- Drawer sections / folding / bottom slot → `navGroups.js` (model) + `NavDrawer.jsx` → `renderSection()`; docking → NavDrawer's `--xeplr-nav-offset` effect + `nav.css` (grouped drawer section).
 - Drawer item filtering, labels, order → `menuLabels.js` → `labelMenuItems()`; built-in settings items → `useNavController.js` → `BUILTIN_SETTINGS_ITEMS`.
 - Access matrix states → `accessStates.js` + `useAccessMatrixController.js`.
 - Company/workspace picker logic → `scopeChoice.js`; storage/owner rules → `activeScope.js`.
@@ -59,6 +63,8 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 
 ## Rules and traps
 - Drawer items whose key is not in `access.menus` are dropped silently — menu names must match the auth `menus` rows exactly.
+- Flat drawer (no `drawerGroups`) must stay byte-for-byte today's behaviour: closed rail, overlay, no `--xeplr-nav-offset`, nothing remembered but width.
+  Every grouped-only behaviour hangs off `drawerGroups` (controller `grouped`, NavDrawer `docked`, `section.declared`).
 - Access is REPLACED on every `getMe()`, never merged; on a network error it is kept and a snackbar shown.
 - A network failure during refresh throws, it does not sign out; only a refused/missing refresh token does.
 - `NOT_A_MEMBER` 403: scope cleared, GET retried without it; writes are not retried.
@@ -71,7 +77,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 ## Test
 - `npm test` = `node --test test/*.test.js`. No env needed: HTTP tests start local `node:http` servers standing in for
   `@xeplr/auth` (`renewSession`, `authFetchBody`, `authFetchFile`, `authEventStream`, `signInSteps`, `signupApi`,
-  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`); pure: `accessStates`, `adminUrlState`, `menuLabels`,
+  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
   `push`, `pushFlow` (stand-in browser), `nativeSession`.
 - `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (run
   `npx playwright install chromium-headless-shell` once). Not part of `npm test`.

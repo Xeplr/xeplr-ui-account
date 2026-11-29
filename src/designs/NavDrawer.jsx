@@ -1,6 +1,7 @@
-import { memo, useState, useMemo } from 'react';
+import { memo, useState, useMemo, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import AccountMenu from './AccountMenu.jsx';
+import { layoutDrawer, filterDrawerItems, isSectionOpen, sectionHoldsCurrent } from '../navGroups.js';
 import NotificationsBell from './NotificationsBell.jsx';
 
 // The ENTIRE nav when drawerItems is non-empty — NavPage renders this instead
@@ -13,26 +14,11 @@ import NotificationsBell from './NotificationsBell.jsx';
 // of a top bar, since there isn't one — same accountItems/notifications the
 // top bar would have gotten, just rendered here instead.
 //
-// Items are bucketed by their optional `group` — ungrouped items render first
-// (no header), grouped ones under a section header, groups in first-seen order.
-function bucketItems(items) {
-  var ungrouped = [];
-  var groupOrder = [];
-  var groups = {};
-  items.forEach(function(item) {
-    if (!item.group) {
-      ungrouped.push(item);
-      return;
-    }
-    if (!groups[item.group]) {
-      groups[item.group] = [];
-      groupOrder.push(item.group);
-    }
-    groups[item.group].push(item);
-  });
-  return { ungrouped: ungrouped, groupOrder: groupOrder, groups: groups };
-}
-
+// Sections come from navGroups.js: the FLAT drawer (no drawerGroups) is
+// bucketed exactly as it always was — ungrouped items first, then a small
+// heading per `group` in first-seen order. The GROUPED drawer draws the app's
+// declared sections with foldable headings, docks beside the page when open,
+// and keeps `pin: 'bottom'` items (Help) above the footer.
 // A phone: below this the drawer is a bar across the top, and opening it lays
 // the menu over the page (nav.css). Same number as the stylesheet's.
 function isPhone() {
@@ -42,7 +28,7 @@ function isPhone() {
 function NavDrawer({
   drawerOpen, toggleDrawer, closeDrawer, drawerItems, expandedLogo, logo, drawerPromo,
   user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push,
-  hideFooterIcons,
+  hideFooterIcons, drawerGroups, drawerSectionsOpen, toggleDrawerSection,
   drawerWidth, drawerResizing, startDrawerResize, resetDrawerWidth, nudgeDrawerWidth, drawerWidthBounds
 }) {
   var [query, setQuery] = useState('');
@@ -60,13 +46,29 @@ function NavDrawer({
     else if (e.key === 'Enter') { e.preventDefault(); resetDrawerWidth(); }
   }
 
+  var searching = drawerOpen && !!query.trim();
   var visibleItems = useMemo(function() {
-    if (!drawerOpen || !query.trim()) return drawerItems;
-    var q = query.trim().toLowerCase();
-    return drawerItems.filter(function(item) { return String(item.label || item.name).toLowerCase().indexOf(q) !== -1; });
-  }, [drawerItems, query, drawerOpen]);
+    return searching ? filterDrawerItems(drawerItems, query) : drawerItems;
+  }, [drawerItems, query, searching]);
 
-  var buckets = useMemo(function() { return bucketItems(visibleItems); }, [visibleItems]);
+  var layout = useMemo(function() { return layoutDrawer(visibleItems, drawerGroups); }, [visibleItems, drawerGroups]);
+
+  // DOCKED. The grouped drawer sits BESIDE the page, not over it: it publishes
+  // the room it takes as --xeplr-nav-offset on <html> (its width open, the
+  // 48px rail closed; nav.css turns it to 0 on a phone, where the drawer is a
+  // bar on top). The page reserves it with margin-left: var(--xeplr-nav-offset).
+  // The flat drawer never sets it — those apps reserve their own 48px as before.
+  var docked = !!drawerGroups;
+  useEffect(function() {
+    if (!docked || typeof document === 'undefined') return;
+    var root = document.documentElement;
+    root.classList.add('xeplr-nav-docked');
+    root.style.setProperty('--xeplr-nav-offset', drawerOpen ? (drawerWidth || 240) + 'px' : '48px');
+    return function() {
+      root.classList.remove('xeplr-nav-docked');
+      root.style.removeProperty('--xeplr-nav-offset');
+    };
+  }, [docked, drawerOpen, drawerWidth]);
 
   // WHERE YOU ARE. An item is the current page when it says so (`active`) or
   // when the URL is its `path` or under it — /tasks is current on /tasks/12
@@ -119,6 +121,56 @@ function NavDrawer({
     );
   }
 
+  function renderSection(sec) {
+    // The unheaded run at the top: items, nothing around them.
+    if (sec.key == null) return sec.items.map(renderItem);
+    // A flat drawer's section, exactly as before: a small heading when open.
+    if (!sec.declared) {
+      return (
+        <div key={sec.key} className="xeplr-nav-drawer-group">
+          {drawerOpen && <div className="xeplr-nav-drawer-group-label">{sec.label}</div>}
+          {sec.items.map(renderItem)}
+        </div>
+      );
+    }
+    // The rail is today's rail: every icon, sections set apart by a gap. A
+    // folded section is folded in the open drawer only — hiding icons from
+    // the rail would hide pages with nothing to say they are there.
+    if (!drawerOpen) {
+      return (
+        <div key={sec.key} className="xeplr-nav-drawer-group xeplr-nav-drawer-section">
+          {sec.items.map(renderItem)}
+        </div>
+      );
+    }
+    var open = isSectionOpen(sec, drawerSectionsOpen, searching);
+    // Folded over the page you are on: the heading carries the mark instead.
+    var holdsCurrent = !open && sectionHoldsCurrent(sec, isCurrent);
+    var headClass = 'xeplr-nav-drawer-section-head' + (holdsCurrent ? ' is-current-within' : '');
+    var headInner = (
+      <>
+        {sec.icon && <span className="xeplr-nav-drawer-icon">{sec.icon}</span>}
+        <span className="xeplr-nav-drawer-section-label">{sec.label}</span>
+        {sec.collapsible && <span className={'xeplr-nav-drawer-chevron' + (open ? ' is-open' : '')} aria-hidden="true" />}
+      </>
+    );
+    return (
+      <div key={sec.key} className="xeplr-nav-drawer-group xeplr-nav-drawer-section">
+        {sec.collapsible ? (
+          <button
+            type="button"
+            className={headClass}
+            aria-expanded={open}
+            onClick={function() { if (toggleDrawerSection) toggleDrawerSection(sec); }}
+          >{headInner}</button>
+        ) : (
+          <div className={headClass}>{headInner}</div>
+        )}
+        {open && <div className="xeplr-nav-drawer-section-items">{sec.items.map(renderItem)}</div>}
+      </div>
+    );
+  }
+
   return (
     <>
     {/* Only drawn on a phone (nav.css): the open menu is over the page, and a
@@ -129,6 +181,7 @@ function NavDrawer({
         'xeplr-nav-drawer'
         + (drawerOpen ? ' xeplr-nav-drawer-expanded' : ' xeplr-nav-drawer-collapsed')
         + (drawerResizing ? ' xeplr-nav-drawer-resizing' : '')
+        + (docked ? ' xeplr-nav-drawer-docked' : '')
       }
       /* The dragged width ONLY when expanded — collapsed is the fixed icon rail
          and nav.css keeps owning that number. Inline because it changes per
@@ -174,17 +227,15 @@ function NavDrawer({
       )}
 
       <nav className="xeplr-nav-drawer-links">
-        {buckets.ungrouped.map(renderItem)}
-        {buckets.groupOrder.map(function(groupName) {
-          return (
-            <div key={groupName} className="xeplr-nav-drawer-group">
-              {drawerOpen && <div className="xeplr-nav-drawer-group-label">{groupName}</div>}
-              {buckets.groups[groupName].map(renderItem)}
-            </div>
-          );
-        })}
+        {layout.sections.map(renderSection)}
         {visibleItems.length === 0 && drawerOpen && <div className="xeplr-nav-drawer-empty">No matches</div>}
       </nav>
+
+      {/* The bottom slot (`pin: 'bottom'`, e.g. Help): under the links, above
+          the footer, in the rail too. */}
+      {layout.bottom.length > 0 && (
+        <div className="xeplr-nav-drawer-bottom">{layout.bottom.map(renderItem)}</div>
+      )}
 
       {drawerOpen && drawerPromo && <div className="xeplr-nav-drawer-promo">{drawerPromo}</div>}
 

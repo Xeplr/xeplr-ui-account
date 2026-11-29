@@ -63,7 +63,7 @@ Link to auth pages with `authPath(key)` rather than a literal URL: `<Link to={au
 
 - **`<ThemeProvider>` is required.** `theme.css` defines every `--xeplr-*` variable only inside the `.xeplr-theme-dark`, `-light`, `-medium` and `-bright` classes — there is no `:root` fallback. Without a theme class above them, every screen renders unstyled and nothing reports an error. `ThemeProvider` renders that class on a wrapper `<div>` (you may instead put the class on a container yourself).
 - **Set the page background on a container inside the theme wrapper, not on `body`.** `body` is outside the wrapper `<div>`, so `var(--xeplr-bg-primary)` there resolves to nothing.
-- **Reserve room for the rail.** The drawer is `position: fixed` at the top-left, full height, `z-index: 500`, 48px wide when collapsed (compact, like VS Code's activity bar). It never pushes content, so the app must leave that space (e.g. `padding-left: 48px`). Expanded, it overlays the page. A full-screen modal must stack above 500 or the rail shows through it.
+- **Reserve room for the rail.** The drawer is `position: fixed` at the top-left, full height, `z-index: 500`, 48px wide when collapsed (compact, like VS Code's activity bar). It never pushes content, so the app must leave that space (e.g. `padding-left: 48px`). Expanded, it overlays the page — except the [grouped drawer](#grouped-drawer), which docks beside it and publishes its width as `--xeplr-nav-offset`. A full-screen modal must stack above 500 or the rail shows through it.
 - **The rail only renders when the person may see at least one drawer item.** If none of `drawerItems` survives the access filter, `NavPage` renders the top bar instead (in normal flow, not fixed). If that can happen in your app, decide the padding with `labelMenuItems(drawerItems, access).length > 0`.
 
 ### Themes
@@ -257,7 +257,8 @@ const settingsOverrides = [{ key: 'Admin', path: '/admin' }]
 
 - **An unknown key is dropped silently.** A key that is not in `access.menus` — not seeded, not granted to this role, hidden, or misspelled — simply does not render, with no warning. Seed the menu row in `@xeplr/auth` and grant it before looking anywhere else.
 - **Give every drawer item an `icon`.** The collapsed rail shows icons only; an item without one is an empty button there.
-- `group` is a section header, written in code and shown as is. Ungrouped items come first.
+- `group` is a section header, written in code and shown as is. Ungrouped items come first. With `drawerGroups` (below) the section is a foldable heading instead.
+- `pin: 'bottom'` puts the item in the slot under the links, above the footer — Help, for one. It is still matched by its key like every other item.
 - `path` marks the item as **the current page** (accent icon on a tinted tile, `aria-current="page"`) when the URL is that path or under it — `/tasks` stays marked on `/tasks/12`. `active: true|false` overrides it. An item with neither is never marked. Give every item one: a rail that does not say where you are makes every click feel unconfirmed.
 - Every rail control (links, logo, bell, settings) is a 36px tile with a hover, a visible press (`:active` shrink), and a keyboard-only focus ring; settings stays pressed while its menu is open.
 - `badge` (number or short string) shows as a pill when expanded and a dot on the icon when collapsed; `0`, `''` and `null` show nothing.
@@ -290,7 +291,8 @@ Exactly one of two things renders: with at least one visible drawer item, the **
 
 | prop | applies to | meaning |
 |---|---|---|
-| `drawerItems` | drawer | `[{ key, icon, clickHandler, path?, active?, group?, badge? }]` — a non-empty visible list turns the drawer on |
+| `drawerItems` | drawer | `[{ key, icon, clickHandler, path?, active?, group?, badge?, pin? }]` — a non-empty visible list turns the drawer on |
+| `drawerGroups` | drawer | `[{ key, label?, icon?, collapsible?, defaultOpen? }]` — turns on the **grouped drawer** (see [Grouped drawer](#grouped-drawer)). Left out: the flat drawer, unchanged. Hoist or memo it |
 | `settingsOverrides` | both | `[{ key, path }]`, shown above the built-in items in the settings menu |
 | `notifications` | both | `{ count, onClick }` — the bell shows only when this is given **and** `access.menus` contains `Notifications`; a count above 9 shows `9+` |
 | `push` | both | `{ apiBase, workerUrl? }` — **Notifications on this device** in the settings menu: where the app mounted [`@xeplr/push`](https://www.npmjs.com/package/@xeplr/push)'s routes (e.g. `'/api/push'`). Left out: no switch. See [Push notifications](#push-notifications-on-this-device) |
@@ -329,6 +331,33 @@ A notification on the phone or computer even when the app is closed, sent by the
 The model is `push.js` (`pushSupport`, `pushStatus`, `enablePush`, `disablePush`, `forgetPushDevice`, `keyBytes`), the controller is `usePushController(push)`, and the design is `PushToggle`. Use them directly to put the switch somewhere else.
 
 The drawer toggles by clicking its logo, has a search box when expanded, and its expanded width is resizable by dragging or with the keyboard (arrows, Home/End, Enter or double-click to reset): 180–480px, default 240, remembered per browser in `localStorage` (`xeplr-nav-drawer-width`).
+
+### Grouped drawer
+
+Pass `drawerGroups` and the drawer becomes a labelled left menu in sections — Workspace, Data ▾, Build, … — instead of an icon rail:
+
+```jsx
+const drawerGroups = [
+  { key: 'Workspace', icon: <HomeIcon />, collapsible: false },
+  { key: 'Data', icon: <DbIcon /> },                       // foldable, open by default
+  { key: 'Build', icon: <ChartIcon />, defaultOpen: false },
+]
+const drawerItems = [
+  { key: 'Home', group: 'Workspace', icon: <HomeIcon />, path: '/', clickHandler: … },
+  { key: 'Connections', group: 'Data', icon: <PlugIcon />, path: '/connections', clickHandler: … },
+  { key: 'Help', pin: 'bottom', icon: <HelpIcon />, clickHandler: () => window.open(GUIDE_URL, '_blank', 'noopener') },
+]
+<NavPage drawerItems={drawerItems} drawerGroups={drawerGroups} … />
+```
+
+- **Sections are drawn in `drawerGroups` order**, each under a heading with its `icon` and `label` (defaults to `key`). Inside a section items keep the server's order. A section is a place to draw an item, never a reason to show one: items are still matched by **key** against `access.menus` first, and a section with nothing left is not drawn. Section names are written in code (there is no `menus` row for a heading).
+- **Headings fold.** Click to fold a section shut (chevron right) or open (down); `collapsible: false` makes a heading that never folds, `defaultOpen: false` starts one folded. The choice is remembered per browser in `localStorage` (`xeplr-nav-groups-open`, `{ [key]: boolean }`). While a search is typed every section is open. A folded section that holds the current page tints its heading.
+- **It starts open and docked.** The open grouped drawer sits *beside* the page rather than over it: it sets `--xeplr-nav-offset` on `<html>` (its width when open, `48px` as a rail, `0px` on a phone) and adds `html.xeplr-nav-docked`. Reserve it in the app: `.main { margin-left: var(--xeplr-nav-offset, 48px); }`.
+- **Collapse to icons** with the logo / « toggle, as before: the rail is today's rail — every icon, sections set apart by a gap, folded sections ignored (a rail that hid icons would hide pages). The choice is remembered per browser (`xeplr-nav-drawer-open`); a phone always starts closed.
+- An item naming a `group` that is not declared still shows, under a plain heading after the declared sections.
+- The layout is plain functions in `src/navGroups.js` (`layoutDrawer`, `filterDrawerItems`, `isSectionOpen`, `toggleSection`, `readSectionsOpen`/`writeSectionsOpen`, `initialDrawerOpen`/`writeDrawerOpen`), exported for a custom design.
+
+**Without `drawerGroups` nothing changes**: same sections, same rail that starts closed, nothing written to `localStorage` beyond the width, no `--xeplr-nav-offset`.
 
 ### On a phone
 
@@ -465,7 +494,7 @@ const { server, signedIn, user, access } = useSession()
 | `useUserRolesController` | — | `users, roles, search, setSearch, loading, error, saving, handleToggle, handleActivate, handleResetTwoFactor, isAssigned, reload, newRoleName, setNewRoleName, creatingRole, createRole` |
 | `useAccessMatrixController` | `workspaces` or `loadWorkspaces`, `urlKey` | `roles, modules, uncategorized, uncategorizedCount, uncatSubTab, setUncatSubTab, activeView, setActiveView, search, setSearch, loading, error, handleStateChange, handleModuleToggle, handleItemToggle, isItemAssigned, isModuleSaving, isItemSaving, reload, appliesTo, setAppliesTo, scopeId, setScopeId, workspaces, users, statesSupported` |
 | `useMasterSettingsController` | `urlKey` | `tabs, activeTab, setActiveTab, currentTab, items, groupNames, search, setSearch, loading, error, saving, editingItem, editForm, startAdd, startEdit, cancelEdit, updateField, handleSave, handleDelete, reload, isSuperAdmin, handleScopeToggle, isScopeSaving` |
-| `useNavController` | `drawerItems, settingsOverrides, notifications` | `user, accountItems, notifications, logout, accountOpen, toggleAccount, closeAccount, accountRef, drawerOpen, toggleDrawer, closeDrawer, drawerItems, drawerWidth, drawerResizing, startDrawerResize, resetDrawerWidth, nudgeDrawerWidth, drawerWidthBounds` |
+| `useNavController` | `drawerItems, drawerGroups, settingsOverrides, notifications` | `user, accountItems, notifications, logout, accountOpen, toggleAccount, closeAccount, accountRef, drawerOpen, toggleDrawer, closeDrawer, drawerItems, drawerGroups, drawerSectionsOpen, toggleDrawerSection, drawerWidth, drawerResizing, startDrawerResize, resetDrawerWidth, nudgeDrawerWidth, drawerWidthBounds` |
 
 - Login stores the tokens and calls `AccessProvider`'s `onLogin` when a provider is present. A login refused as not activated (`403`, `code: 'NOT_ACTIVATED'`; the older server's sentence is still recognised) navigates to `notActivatedPath` (default `/auth/not-activated`). Supplying `onSuccess` replaces the default navigation entirely.
 - User roles shows each person's second step (**Two-step: app / email / text**) with a **Reset two-step** button (`handleResetTwoFactor(userId)`, asks first) — for someone who lost their phone.
