@@ -489,6 +489,72 @@ body.xeplr-nav-resizing * { cursor: col-resize !important; }
 
 .xeplr-nav-drawer-promo { padding-top: 12px; }
 
+/* ── grouped drawer (drawerGroups, see navGroups.js) ─────────────────────
+   Declared sections: a heading row with the section's icon, its name and a
+   fold chevron, the section's pages under it. Only the grouped drawer gets
+   any of this; a flat drawer's small uppercase headings above are untouched. */
+/* Docked: the drawer sits beside the page (which reserves
+   --xeplr-nav-offset), so it needs no shadow lifting it off the page. */
+.xeplr-nav-drawer-docked { box-shadow: none; }
+.xeplr-nav-drawer-expanded .xeplr-nav-drawer-section { margin-top: 4px; gap: 2px; }
+.xeplr-nav-drawer-expanded .xeplr-nav-drawer-section:first-child { margin-top: 0; }
+.xeplr-nav-drawer-section-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  min-height: 36px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--xeplr-text-primary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+button.xeplr-nav-drawer-section-head { cursor: pointer; transition: background 0.12s; }
+button.xeplr-nav-drawer-section-head:hover { background: var(--xeplr-bg-hover); }
+.xeplr-nav-drawer-section-head .xeplr-nav-drawer-icon { color: var(--xeplr-text-secondary); }
+.xeplr-nav-drawer-section-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Folded over the page you are on: the heading wears the "you are here". */
+.xeplr-nav-drawer-section-head.is-current-within {
+  background: color-mix(in srgb, var(--xeplr-accent) 10%, transparent);
+}
+.xeplr-nav-drawer-section-head.is-current-within .xeplr-nav-drawer-icon { color: var(--xeplr-accent); }
+/* A drawn chevron (no glyph, so no font decides its size): down when open,
+   right when folded. */
+.xeplr-nav-drawer-chevron {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  margin-right: 3px;
+  border-right: 1.5px solid var(--xeplr-text-secondary);
+  border-bottom: 1.5px solid var(--xeplr-text-secondary);
+  transform: rotate(-45deg);
+  transition: transform 0.12s;
+}
+.xeplr-nav-drawer-chevron.is-open { transform: rotate(45deg) translate(-2px, -2px); }
+/* The section's pages sit indented under its heading, so the eye reads them
+   as belonging to it. */
+.xeplr-nav-drawer-section-items { display: flex; flex-direction: column; gap: 2px; padding-left: 14px; }
+.xeplr-nav-drawer-section-items .xeplr-nav-drawer-link { font-size: 13.5px; }
+/* `pin: 'bottom'` items (Help): above the footer, set off by a line. */
+.xeplr-nav-drawer-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  margin-top: 8px;
+  border-top: 1px solid var(--xeplr-border-secondary);
+}
+.xeplr-nav-drawer-bottom .xeplr-nav-drawer-link { width: 100%; }
+.xeplr-nav-drawer-collapsed .xeplr-nav-drawer-bottom { align-items: center; }
+.xeplr-nav-drawer-collapsed .xeplr-nav-drawer-bottom .xeplr-nav-drawer-link { width: 36px; }
+
 /* Settings (AccountMenu, placement="top") + notifications — the drawer's
    footer, since there's no top bar for them to live in when the drawer is
    the whole nav. `.xeplr-nav-drawer-links` already has flex:1, so this and
@@ -573,7 +639,12 @@ body.xeplr-nav-resizing * { cursor: col-resize !important; }
   }
   .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-burger { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 18px; }
   .xeplr-nav-drawer-burger > span { display: block; height: 2px; border-radius: 1px; background: var(--xeplr-text-secondary); }
-  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-links { display: none; }
+  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-links,
+  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-bottom { display: none; }
+  /* The docked drawer is a bar on top here, so the page needs no room at its
+     left. !important beats the inline value NavDrawer sets on <html>. */
+  html.xeplr-nav-docked { --xeplr-nav-offset: 0px !important; }
+  .xeplr-nav-drawer-docked.xeplr-nav-drawer-expanded { box-shadow: var(--xeplr-shadow-lg); }
   .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-footer {
     flex-direction: row; gap: 4px; margin: 0 0 0 auto; padding: 0; border-top: none;
   }
@@ -586,7 +657,8 @@ body.xeplr-nav-resizing * { cursor: col-resize !important; }
      across the page instead of opening. */
   .xeplr-nav-drawer { transition: none; }
   .xeplr-nav-drawer-expanded { width: min(85vw, 320px); }
-  .xeplr-nav-drawer-expanded .xeplr-nav-drawer-link { min-height: 44px; }
+  .xeplr-nav-drawer-expanded .xeplr-nav-drawer-link,
+  .xeplr-nav-drawer-expanded .xeplr-nav-drawer-section-head { min-height: 44px; }
   .xeplr-nav-drawer-resize { display: none; }
   .xeplr-nav-drawer-backdrop {
     display: block; position: fixed; inset: 0; z-index: 499;

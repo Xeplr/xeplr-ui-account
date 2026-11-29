@@ -2,6 +2,12 @@ import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { labelMenuItems } from './menuLabels.js';
 import { useAccessStrict } from './AccessContext.jsx';
 import { authPath } from './authRoutes.jsx';
+import { initialDrawerOpen, writeDrawerOpen, readSectionsOpen, writeSectionsOpen, toggleSection } from './navGroups.js';
+
+// Same 640px as nav.css: below it the drawer is a bar across the top.
+function isPhoneWidth() {
+  try { return !!window.matchMedia && window.matchMedia('(max-width: 640px)').matches; } catch (err) { return false; }
+}
 
 // The built-in settings-dropdown items — seeded via auth's migrations (menus
 // table, see migrations/0006_seed_catalog.sql), not hardcoded here. Maps a
@@ -79,6 +85,11 @@ function readStoredDrawerWidth() {
  *   there's no separate flag. `group` is optional; ungrouped items render
  *   first, grouped ones under their section header (see NavDrawer.jsx).
  *   Role-filtered via access.menus, same mechanism as the settings items.
+ *   `pin: 'bottom'` puts an item in the slot above the footer (Help).
+ * @param {Array<{key:string, label?:string, icon?:any, collapsible?:boolean, defaultOpen?:boolean}>} [props.drawerGroups] —
+ *   declares the drawer's sections (GROUPED drawer, see navGroups.js): headed,
+ *   foldable (remembered per browser), and the drawer starts open and docked.
+ *   Left out: the flat drawer, exactly as before.
  * @param {Array<{name:string, path:string}>} [props.settingsOverrides] — the app's
  *   OWN items rendered ABOVE the builtin (Profile/Change Password) section in
  *   the settings dropdown — this is where an "Admin" link belongs now. Each
@@ -99,7 +110,11 @@ export function useNavController(props) {
   var allowedMenus = access.menus || [];
 
   var [accountOpen, setAccountOpen] = useState(false);
-  var [drawerOpen, setDrawerOpen] = useState(false);
+  var grouped = !!(props.drawerGroups && props.drawerGroups.length);
+  // Flat drawer: closed (the icon rail), as it always was. Grouped: open and
+  // docked unless this browser picked the rail last time (navGroups.js).
+  var [drawerOpen, setDrawerOpen] = useState(function() { return initialDrawerOpen(grouped, isPhoneWidth()); });
+  var [sectionsOpen, setSectionsOpen] = useState(function() { return grouped ? readSectionsOpen() : {}; });
 
   // Lazy initialiser (function, not value) so localStorage is read ONCE on
   // mount instead of on every render.
@@ -110,7 +125,21 @@ export function useNavController(props) {
 
   var toggleAccount = useCallback(function() { setAccountOpen(function(v) { return !v; }); }, []);
   var closeAccount = useCallback(function() { setAccountOpen(false); }, []);
-  var toggleDrawer = useCallback(function() { setDrawerOpen(function(v) { return !v; }); }, []);
+  var toggleDrawer = useCallback(function() {
+    setDrawerOpen(function(v) {
+      // Only the grouped drawer remembers, and only a choice made on a wide
+      // screen — opening the phone's sheet is not a choice to dock the menu.
+      if (grouped && !isPhoneWidth()) writeDrawerOpen(!v);
+      return !v;
+    });
+  }, [grouped]);
+  var toggleDrawerSection = useCallback(function(sec) {
+    setSectionsOpen(function(state) {
+      var next = toggleSection(state, sec);
+      writeSectionsOpen(next);
+      return next;
+    });
+  }, []);
   var closeDrawer = useCallback(function() { setDrawerOpen(false); }, []);
 
   // ── resizing ──────────────────────────────────────────────────────────
@@ -217,6 +246,10 @@ export function useNavController(props) {
     toggleDrawer: toggleDrawer,
     closeDrawer: closeDrawer,
     drawerItems: drawerItems,
+    // Stable identity from the app (it should memo or hoist it), or null.
+    drawerGroups: grouped ? props.drawerGroups : null,
+    drawerSectionsOpen: sectionsOpen,
+    toggleDrawerSection: toggleDrawerSection,
 
     drawerWidth: drawerWidth,
     drawerResizing: drawerResizing,
