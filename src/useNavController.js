@@ -98,6 +98,9 @@ function readStoredDrawerWidth() {
  * @param {{apiBase:string, workerUrl?:string}} [props.push] — "Notifications on
  *   this device" in the settings menu: where the app mounted @xeplr/push's routes
  *   (e.g. '/api/push'). Left out: no switch. See push.js and vite.js.
+ *   `prompt`: true, or { title?, text?, againDays? } — also ASK, once, on a device
+ *   that can be switched on and is not: a card at the foot of the page with
+ *   Turn on / Not now (pushPrompt.js, designs/PushPrompt.jsx).
  * @param {{count?:number, onClick?:Function}} [props.notifications] — the app's feed
  *   config. Only takes effect if the user's role grants the "Notifications" menu
  *   (seeded basic-tier, visible to everyone by default) — otherwise the bell is

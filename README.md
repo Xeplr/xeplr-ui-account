@@ -295,7 +295,7 @@ Exactly one of two things renders: with at least one visible drawer item, the **
 | `drawerGroups` | drawer | `[{ key, label?, icon?, collapsible?, defaultOpen? }]` — turns on the **grouped drawer** (see [Grouped drawer](#grouped-drawer)). Left out: the flat drawer, unchanged. Hoist or memo it |
 | `settingsOverrides` | both | `[{ key, path }]`, shown above the built-in items in the settings menu |
 | `notifications` | both | `{ count, onClick }` — the bell shows only when this is given **and** `access.menus` contains `Notifications`; a count above 9 shows `9+` |
-| `push` | both | `{ apiBase, workerUrl? }` — **Notifications on this device** in the settings menu: where the app mounted [`@xeplr/push`](https://www.npmjs.com/package/@xeplr/push)'s routes (e.g. `'/api/push'`). Left out: no switch. See [Push notifications](#push-notifications-on-this-device) |
+| `push` | both | `{ apiBase, workerUrl?, prompt? }` — **Notifications on this device** in the settings menu (and, with `prompt`, a card asking to turn them on): where the app mounted [`@xeplr/push`](https://www.npmjs.com/package/@xeplr/push)'s routes (e.g. `'/api/push'`). Left out: no switch. See [Push notifications](#push-notifications-on-this-device) |
 | `logo` | both | image URL: the top bar's logo, the collapsed rail's toggle |
 | `expandedLogo` | drawer | image URL shown when expanded |
 | `drawerPromo` | drawer | node shown under the links when expanded |
@@ -327,6 +327,15 @@ A notification on the phone or computer even when the app is closed, sent by the
    | `unavailable` | the server has no push keys: nothing is shown at all |
 
 3. **Signing out** switches the device off (`forgetPushDevice`, called by Logout before the token is cleared), so a shared phone stops getting the last person's notifications.
+4. **Asking — `prompt`.** Most people never open the settings menu, so a device nobody switched on gets nothing. `push={{ apiBase: '/api/push', prompt: true }}` makes NavPage also **ask**, once, with a card at the foot of the page — **Turn on** (the switch) or **Not now**:
+
+   | state | the card |
+   |---|---|
+   | `off` | the question, with Turn on / Not now |
+   | `install` | how to add the app to the Home Screen first (an iPhone in a Safari tab), with Got it |
+   | anything else | nothing — on already, blocked (a tap cannot undo it), unsupported or no keys |
+
+   Not now (or Got it) is remembered on the device and it asks again after 30 days. Words and timing are the app's: `prompt: { title, text, againDays }`. The model is `pushPrompt.js` (`promptFor`, `promptDismissedAt`, `dismissPrompt`), the design `PushPrompt`.
 
 The model is `push.js` (`pushSupport`, `pushStatus`, `enablePush`, `disablePush`, `forgetPushDevice`, `keyBytes`), the controller is `usePushController(push)`, and the design is `PushToggle`. Use them directly to put the switch somewhere else.
 

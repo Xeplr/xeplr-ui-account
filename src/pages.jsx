@@ -15,6 +15,7 @@ import { useMasterSettingsController } from './useMasterSettingsController.js';
 import { useNavController } from './useNavController.js';
 import { LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, NavDrawer, NavFloatingSettings } from './designs/index.js';
 import { useDesignValidator, LOGIN_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES, RESET_PASSWORD_RULES, RESEND_ACTIVATION_RULES, ACCEPT_INVITE_RULES, CHANGE_PASSWORD_RULES, PROFILE_RULES, SECURITY_RULES, USER_ROLES_MATRIX_RULES, ACCESS_MATRIX_RULES, MASTER_SETTINGS_RULES, NAV_RULES } from './validateDesign.js';
+import PushPrompt from './designs/PushPrompt.jsx';
 
 /**
  * Ready-made pages: controller (the logic) + sample design (the look), wired together.
@@ -184,6 +185,7 @@ function NavPageImpl({ design, logo, expandedLogo, navMiddle, drawerPromo, float
         />
       )}
       {floating && <NavFloatingSettings {...controller} />}
+      {controller.push && controller.push.prompt && <PushPrompt push={controller.push} />}
     </div>
   );
 }

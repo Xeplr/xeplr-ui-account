@@ -671,3 +671,26 @@ button.xeplr-nav-drawer-section-head:hover { background: var(--xeplr-bg-hover); 
   .xeplr-nav-left, .xeplr-nav-right { flex: none; }
   .xeplr-nav-middle { overflow-x: auto; }
 }
+
+/* "Turn on notifications?" — PushPrompt.jsx, at the foot of the page. */
+.xeplr-push-prompt {
+  position: fixed; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  z-index: 1200; width: min(520px, calc(100vw - 24px)); box-sizing: border-box;
+  display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+  background: var(--xeplr-bg-tertiary, #fff); color: var(--xeplr-text-primary);
+  border: 1px solid var(--xeplr-border-primary); border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.18);
+}
+.xeplr-push-prompt-text { display: flex; flex-direction: column; gap: 3px; flex: 1; font-size: 13.5px; line-height: 1.4; }
+.xeplr-push-prompt-text strong { font-size: 14.5px; }
+.xeplr-push-prompt-text span { color: var(--xeplr-text-secondary, var(--xeplr-text-primary)); }
+.xeplr-push-prompt-error { color: var(--xeplr-danger, #b42318) !important; }
+.xeplr-push-prompt-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.xeplr-push-prompt-actions button { font: inherit; font-size: 13.5px; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+.xeplr-push-prompt-later { background: transparent; border: 1px solid var(--xeplr-border-primary); color: var(--xeplr-text-primary); }
+.xeplr-push-prompt-on { background: var(--xeplr-accent, #4f46e5); border: 1px solid transparent; color: #fff; font-weight: 600; }
+.xeplr-push-prompt-actions button:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 480px) {
+  .xeplr-push-prompt { flex-direction: column; align-items: stretch; }
+  .xeplr-push-prompt-actions { justify-content: flex-end; }
+}
