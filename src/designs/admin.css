@@ -681,5 +681,6 @@
 .xeplr-admin-cell-locked .xeplr-admin-toggle { cursor: not-allowed; opacity: 0.45; }
 .xeplr-admin-cell-locked .xeplr-admin-state-select { cursor: not-allowed; }
 .xeplr-admin-role-locked { color: var(--xeplr-text-muted); font-weight: 500; }
-.xeplr-admin-role-locked::after { content: ' · shared'; font-weight: 400; font-size: 0.85em; }
+/* On its own line under the name: beside it, it widened every column and cut the last one off. */
+.xeplr-admin-role-locked::after { content: 'shared'; display: block; margin-top: 2px; font-weight: 400; font-size: 0.8em; letter-spacing: 0.02em; }
 .xeplr-admin-note { margin: 0 0 12px; font-size: 13px; color: var(--xeplr-text-muted); }
