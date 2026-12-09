@@ -5,13 +5,13 @@ export default function MasterSettingsSample({
   tabs, activeTab, setActiveTab, currentTab, items, search, setSearch,
   loading, error, saving, editingItem, editForm, groupNames,
   startAdd, startEdit, cancelEdit, updateField, handleSave, handleDelete, reload,
-  isSuperAdmin, handleScopeToggle, isScopeSaving
+  isSuperAdmin, handleScopeToggle, isScopeSaving, adminPages
 }) {
   // The "Super Admin only" column: APIs tab, Super Admin viewers only.
   var showScope = activeTab === 'apis' && isSuperAdmin;
   return (
     <div className="xeplr-admin-container">
-      <AdminTabs />
+      <AdminTabs pages={adminPages} />
       <div className="xeplr-admin-header">
         <h2>Master Settings</h2>
         <div style={{ display: 'flex', gap: '8px' }}>

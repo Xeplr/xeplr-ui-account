@@ -1,8 +1,13 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { getUsers, getRoles, toggleUserRole, activateUser, resetUserTwoFactor } from './adminApi.js';
 import { saveMasterItem } from './masterApi.js';
+import { useAccess } from './AccessContext.jsx';
+import { isSuperAdminOf, adminPagesFor, userRoleLock, addRoleLock } from './adminReach.js';
 
 export function useUserRolesController() {
+  // A company's admin works in their company only (adminReach.js): what they
+  // cannot change is shown locked, with the reason, not left to fail.
+  var superAdmin = isSuperAdminOf(useAccess());
   var [users, setUsers] = useState([]);
   var [roles, setRoles] = useState([]);
   var [search, setSearch] = useState('');
@@ -53,7 +58,8 @@ export function useUserRolesController() {
             newRoles = u.roles.filter(function(r) { return r.id !== roleId; });
           } else {
             var role = roles.find(function(r) { return r.id === roleId; });
-            newRoles = u.roles.concat(role ? [role] : []);
+            // Given by a company's admin: held in the company, so theirs to take back.
+            newRoles = u.roles.concat(role ? [superAdmin ? role : Object.assign({}, role, { heldIn: 'company' })] : []);
           }
           return { ...u, roles: newRoles };
         });
@@ -63,7 +69,7 @@ export function useUserRolesController() {
     } finally {
       setSaving(function(prev) { var next = { ...prev }; delete next[key]; return next; });
     }
-  }, [roles]);
+  }, [roles, superAdmin]);
 
   // For someone whose activation mail never arrived. The server also grants
   // the app's sign-up roles, so the row is reloaded rather than patched.
@@ -139,5 +145,9 @@ export function useUserRolesController() {
     creatingRole,
     createRole,
     reload: loadData,
+    adminPages: adminPagesFor(superAdmin),
+    // (user, role) → why that cell cannot change, or null.
+    cellLock: function(user, role) { return userRoleLock(user, role, superAdmin); },
+    addRoleLock: addRoleLock(superAdmin),
   };
 }

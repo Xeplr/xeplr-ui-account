@@ -6,11 +6,11 @@ var TWO_STEP_LABEL = { authenticator: 'Two-step: app', email: 'Two-step: email',
 
 export default function UserRolesMatrixSample({
   users, roles, search, setSearch, loading, error, saving, handleToggle, handleActivate, handleResetTwoFactor, isAssigned, reload,
-  newRoleName, setNewRoleName, creatingRole, createRole
+  newRoleName, setNewRoleName, creatingRole, createRole, adminPages, cellLock, addRoleLock
 }) {
   return (
     <div className="xeplr-admin-container">
-      <AdminTabs />
+      <AdminTabs pages={adminPages} />
       <div className="xeplr-admin-header">
         <h2>User Roles</h2>
         <div className="xeplr-admin-toolbar">
@@ -31,12 +31,14 @@ export default function UserRolesMatrixSample({
         <input
           id="xeplr-admin-new-role"
           type="text"
-          placeholder="New role, e.g. Workspace Admin"
+          placeholder={addRoleLock || 'New role, e.g. Workspace Admin'}
+          title={addRoleLock || undefined}
+          disabled={!!addRoleLock}
           value={newRoleName}
           onChange={function(e) { setNewRoleName(e.target.value); }}
           className="xeplr-admin-search"
         />
-        <button type="submit" className="xeplr-admin-btn-primary" disabled={creatingRole || !newRoleName.trim()}>
+        <button type="submit" className="xeplr-admin-btn-primary" disabled={!!addRoleLock || creatingRole || !newRoleName.trim()}>
           {creatingRole ? 'Adding…' : 'Add role'}
         </button>
       </form>
@@ -100,13 +102,15 @@ export default function UserRolesMatrixSample({
                         var assigned = isAssigned(user, role.id);
                         var key = user.id + ':' + role.id;
                         var isSaving = !!saving[key];
+                        var lock = cellLock ? cellLock(user, role) : null;
                         return (
-                          <td key={role.id} className="xeplr-admin-cell">
+                          <td key={role.id} className={'xeplr-admin-cell' + (lock ? ' xeplr-admin-cell-locked' : '')} title={lock || undefined}>
                             <label className="xeplr-admin-toggle">
                               <input
                                 type="checkbox"
                                 checked={assigned}
-                                disabled={isSaving}
+                                aria-label={role.name + ' for ' + (user.name || user.email) + (lock ? ' (' + lock + ')' : '')}
+                                disabled={isSaving || !!lock}
                                 onChange={function() { handleToggle(user.id, role.id, assigned); }}
                               />
                               <span className={'xeplr-admin-checkmark' + (isSaving ? ' xeplr-admin-saving' : '')} />
