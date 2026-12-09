@@ -1,4 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
+import { useAccess } from './AccessContext.jsx';
+import { isSuperAdminOf, adminPagesFor, roleGrantLock, sharedRolesNote } from './adminReach.js';
 import { useUrlParams } from '@xeplr/ui-utils/src/url/useUrlState.js';
 import { adminUrlKey, oneOf } from './adminUrlState.js';
 import { getRoles, getAccessItems, getUsers, toggleModuleRole, toggleAccessRole, getModuleStates, setModuleState } from './adminApi.js';
@@ -385,9 +387,15 @@ export function useAccessMatrixController(props) {
     setSearch('');
   }, [setUrl, viewKey]);
 
+  var superAdmin = isSuperAdminOf(useAccess());
+
   return {
     roles,
     modules,
+    adminPages: adminPagesFor(superAdmin),
+    // role → why its grants cannot change here, or null (adminReach.js).
+    roleLock: function(role) { return roleGrantLock(role, superAdmin); },
+    sharedNote: sharedRolesNote(superAdmin),
     uncategorized,
     uncategorizedCount,
     uncatSubTab,

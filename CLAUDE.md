@@ -58,6 +58,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - Drawer sections / folding / bottom slot → `navGroups.js` (model) + `NavDrawer.jsx` → `renderSection()`; docking → NavDrawer's `--xeplr-nav-offset` effect + `nav.css` (grouped drawer section).
 - Drawer item filtering, labels, order → `menuLabels.js` → `labelMenuItems()`; built-in settings items → `useNavController.js` → `BUILTIN_SETTINGS_ITEMS`.
 - Access matrix states → `accessStates.js` + `useAccessMatrixController.js`.
+- What a company's admin may change on the Admin pages (locks, tabs) → `adminReach.js` (pure; must match `@xeplr/auth` `adminRouter.js` `reachOf`); controllers expose `adminPages`, `cellLock`, `roleLock`, `addRoleLock`, `sharedNote`.
 - Company/workspace picker logic → `scopeChoice.js`; storage/owner rules → `activeScope.js`.
 - Theme colours → `designs/theme.css` + `ThemeContext.jsx`.
 

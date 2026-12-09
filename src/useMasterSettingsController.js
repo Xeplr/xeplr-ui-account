@@ -3,6 +3,7 @@ import { useUrlParams } from '@xeplr/ui-utils/src/url/useUrlState.js';
 import { adminUrlKey, oneOf, findItem, blankForm, itemForm, NEW_ITEM } from './adminUrlState.js';
 import { getMasterItems, saveMasterItem, deleteMasterItem, setApiScope } from './masterApi.js';
 import { useAccess } from './AccessContext.jsx';
+import { adminPagesFor } from './adminReach.js';
 
 var TABS = [
   { key: 'roles', label: 'Roles', fields: [{ key: 'name', label: 'Name', required: true }] },
@@ -251,6 +252,7 @@ export function useMasterSettingsController(options) {
     handleSave,
     handleDelete,
     isSuperAdmin,
+    adminPages: adminPagesFor(isSuperAdmin),
     handleScopeToggle,
     isScopeSaving,
     reload: function() { loadItems(activeTab); },

@@ -16,11 +16,13 @@ export default function AccessMatrixSample({
   activeView, setActiveView, search, setSearch,
   loading, error, handleStateChange, handleItemToggle,
   isItemAssigned, isModuleSaving, isItemSaving, reload,
-  appliesTo, setAppliesTo, scopeId, setScopeId, workspaces, users, statesSupported
+  appliesTo, setAppliesTo, scopeId, setScopeId, workspaces, users, statesSupported,
+  adminPages, roleLock, sharedNote
 }) {
+  var lockOf = roleLock || function() { return null; };
   return (
     <div className="xeplr-admin-container">
-      <AdminTabs />
+      <AdminTabs pages={adminPages} />
       <div className="xeplr-admin-header">
         <h2>Access Matrix</h2>
         <button type="button" onClick={reload} className="xeplr-admin-btn-secondary">Refresh</button>
@@ -73,9 +75,9 @@ export default function AccessMatrixSample({
       {loading ? (
         <div className="xeplr-admin-loading">Loading...</div>
       ) : activeView === 'modules' ? (
-        renderModulesView(roles, modules, handleStateChange, isModuleSaving, appliesTo, scopeId)
+        renderModulesView(roles, modules, handleStateChange, isModuleSaving, appliesTo, scopeId, lockOf, sharedNote)
       ) : (
-        renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubTab, handleItemToggle, isItemAssigned, isItemSaving)
+        renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubTab, handleItemToggle, isItemAssigned, isItemSaving, lockOf)
       )}
     </div>
   );
@@ -128,7 +130,17 @@ function stateSelect(value, options, onChange, disabled, label) {
   );
 }
 
-function renderModulesView(roles, modules, handleStateChange, isModuleSaving, appliesTo, scopeId) {
+/** A role's column header: shared roles say why they are locked. */
+function roleHeader(role, lockOf) {
+  var lock = lockOf(role);
+  return (
+    <th key={role.id} className={'xeplr-admin-role-header' + (lock ? ' xeplr-admin-role-locked' : '')} title={lock || undefined}>
+      {role.name}
+    </th>
+  );
+}
+
+function renderModulesView(roles, modules, handleStateChange, isModuleSaving, appliesTo, scopeId, lockOf, sharedNote) {
   if (modules.length === 0) {
     return <div className="xeplr-admin-empty-box">No modules found. Items need a <code>module:action</code> group value to appear here.</div>;
   }
@@ -138,15 +150,16 @@ function renderModulesView(roles, modules, handleStateChange, isModuleSaving, ap
   var byRole = appliesTo === 'role';
 
   return (
+    <>
+    {sharedNote && byRole && <p className="xeplr-admin-note">{sharedNote}</p>}
     <div className="xeplr-admin-matrix-wrapper">
       <table className="xeplr-admin-matrix" role="grid">
         <thead>
           <tr>
             <th className="xeplr-admin-sticky-col xeplr-admin-module-col">Module</th>
             <th className="xeplr-admin-action-col">Action</th>
-            {byRole ? roles.map(function(role) {
-              return <th key={role.id} className="xeplr-admin-role-header">{role.name}</th>;
-            }) : <th className="xeplr-admin-role-header">State</th>}
+            {byRole ? roles.map(function(role) { return roleHeader(role, lockOf); })
+              : <th className="xeplr-admin-role-header">State</th>}
           </tr>
         </thead>
         <tbody>
@@ -165,12 +178,13 @@ function renderModulesView(roles, modules, handleStateChange, isModuleSaving, ap
                     {actionLabel}
                   </td>
                   {byRole ? roles.map(function(role) {
+                    var lock = lockOf(role);
                     return (
-                      <td key={role.id} className="xeplr-admin-cell">
+                      <td key={role.id} className={'xeplr-admin-cell' + (lock ? ' xeplr-admin-cell-locked' : '')} title={lock || undefined}>
                         {stateSelect(actionEntry.getCellState(role.id), STATES,
                           function(next) { handleStateChange(mod.name, actionEntry.action, role.id, next); },
-                          isModuleSaving(mod.name, actionEntry.action, role.id),
-                          mod.name + ' ' + actionLabel + ' for ' + role.name)}
+                          isModuleSaving(mod.name, actionEntry.action, role.id) || !!lock,
+                          mod.name + ' ' + actionLabel + ' for ' + role.name + (lock ? ' (' + lock + ')' : ''))}
                       </td>
                     );
                   }) : (
@@ -188,10 +202,11 @@ function renderModulesView(roles, modules, handleStateChange, isModuleSaving, ap
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
-function renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubTab, handleItemToggle, isItemAssigned, isItemSaving) {
+function renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubTab, handleItemToggle, isItemAssigned, isItemSaving, lockOf) {
   var items = uncategorized[uncatSubTab] || [];
 
   return (
@@ -218,9 +233,7 @@ function renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubT
           <thead>
             <tr>
               <th className="xeplr-admin-sticky-col">Name</th>
-              {roles.map(function(role) {
-                return <th key={role.id} className="xeplr-admin-role-header">{role.name}</th>;
-              })}
+              {roles.map(function(role) { return roleHeader(role, lockOf); })}
             </tr>
           </thead>
           <tbody>
@@ -234,13 +247,15 @@ function renderUncategorizedView(roles, uncategorized, uncatSubTab, setUncatSubT
                     {roles.map(function(role) {
                       var assigned = isItemAssigned(item, role.id);
                       var savingThis = isItemSaving(uncatSubTab, item.id, role.id);
+                      var lock = lockOf(role);
                       return (
-                        <td key={role.id} className="xeplr-admin-cell">
+                        <td key={role.id} className={'xeplr-admin-cell' + (lock ? ' xeplr-admin-cell-locked' : '')} title={lock || undefined}>
                           <label className="xeplr-admin-toggle">
                             <input
                               type="checkbox"
                               checked={assigned}
-                              disabled={savingThis}
+                              aria-label={item.name + ' for ' + role.name + (lock ? ' (' + lock + ')' : '')}
+                              disabled={savingThis || !!lock}
                               onChange={function() { handleItemToggle(uncatSubTab, item.id, role.id, assigned); }}
                             />
                             <span className={'xeplr-admin-checkmark' + (savingThis ? ' xeplr-admin-saving' : '')} />
