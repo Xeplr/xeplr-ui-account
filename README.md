@@ -91,6 +91,7 @@ A custom theme is a class with the same variables — `.xeplr-theme-corporate { 
 | `notActivated` | `/auth/not-activated` | public |
 | `resendActivation` | `/auth/resend-activation` | public |
 | `acceptInvite` | `/auth/accept-invite` | public — where `@xeplr/auth`'s invite emails point (`AUTH_INVITE_URL`) |
+| `google` | `/auth/google` | public — where Google sends people back after "Continue with Google"; `@xeplr/auth`'s redirect address is this path on the activation page's site |
 | `profile` | `/auth/profile` | account |
 | `changePassword` | `/auth/change-password` | account |
 | `userRoles` | `/auth/admin/user-roles` | admin |
@@ -557,6 +558,28 @@ authRoutes({ profile: { props: { issuer: 'GharArt CRM' } } })
 
 **Turn `AUTH_2FA` on in `@xeplr/auth` only with this version (1.6) or newer.** An older sign-in page does not understand `{ secondStep }`.
 
+### Signing in with Google
+
+When the server offers Google (`@xeplr/auth` 1.13: `AUTH_LOGIN_METHODS` has `google`, with `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`), the sign-in page's first step shows **Continue with Google** under the form (`#xeplr-google`, the `GoogleButton` design part). Nothing to configure here.
+
+1. The button (`signInWithGoogle`) asks auth for Google's address and sends the browser there. Where to land afterwards (`returnTo`) is in `sessionStorage`, so it survives the trip.
+2. Google sends the person back to **`/auth/google`** (`GoogleSignInPage`, in `authRoutes()`). The page hands the code and state to auth **once** — React's double effect and a refresh do not resend it — and takes them off the address bar.
+3. Tokens → signed in, on to where they were going. A second step → asked on that page, with the sign-in form's own second step. A refusal → its reason (e.g. Google has not verified the email; an account whose email was changed and not proven since) and **Back to sign in**. Cancelled at Google → said so.
+
+`GoogleSignInPage` takes `design` like every page; the design gets the sign-in controller's props plus `googleStatus` (`working`, `second`, `failed`, `cancelled`, `nothing`, `done`) and `signInPath`. `useGoogleSignInController` is the controller.
+
+**Ways you sign in, on the profile.** `ProfilePage` shows a card (`SignInWaysPage`, design `SignInWaysSample`, controller `useSignInWaysController`) when the server offers Google or the account has no password:
+- **Password:** set ✓, or — for an account that came by Google — a form to set a first one (`#xeplr-ways-new-password`, `#xeplr-ways-confirm-password`); no old password is asked.
+- **Google:** linked to which Gmail, with **Unlink**. The server refuses to unlink the only way in; the message says to set a password first.
+
+`ways={MyDesign}` re-skins the card, `ways={false}` leaves it out.
+
+**A custom sign-in design** must draw `#xeplr-google` in the first step when `googleOn` is true, calling `signInWithGoogle` — the design check warns otherwise (`LOGIN_GOOGLE_RULE`, applied only while Google is offered). `GoogleButton` from the designs is the ready-made one.
+
+**Turn `google` on in `@xeplr/auth` only with this version or newer.** An older app has no `/auth/google` page, so Google would send people to a page that does not exist.
+
+**Not on phones yet.** `NativeSignIn` does not offer Google: Google sends people back to a web address, and a phone app needs its own return (a deep link) and Google client. Planned separately.
+
 ### Where you are lives in the URL
 
 The admin pages are routes of their own, so the tab you are on and the row you are editing are places: they are read from and written to the URL's query, and a refresh or a shared link lands on the same screen.
@@ -590,6 +613,9 @@ Each page (except activate and not-activated) checks its rendered design three s
 | `CHANGE_PASSWORD_RULES` | `#xeplr-current-password`, `#xeplr-new-password`, `#xeplr-confirm-password`, submit |
 | `PROFILE_RULES` | `#xeplr-profile-name`, `#xeplr-profile-email`, submit |
 | `SECURITY_RULES` | `#xeplr-security` (the root, present even when the server offers nothing to show) |
+| `LOGIN_GOOGLE_RULE` | `#xeplr-google` — added by `LoginPage` only while the server offers Google and the first step shows (a rule's `when()`, asked at check time) |
+| `GOOGLE_SIGN_IN_RULES` | `#xeplr-google-signin` (the root of the page Google sends people back to) |
+| `SIGN_IN_WAYS_RULES` | `#xeplr-sign-in-ways` (the root, present even when there is nothing to show) |
 | `USER_ROLES_MATRIX_RULES` | `#xeplr-admin-user-search`, `[role="grid"]`, `#xeplr-admin-new-role` |
 | `ACCESS_MATRIX_RULES` | `#xeplr-admin-access-search`, `[role="tablist"]`, `#xeplr-admin-access-scope` (the Applies-to radiogroup) |
 | `MASTER_SETTINGS_RULES` | `#xeplr-admin-master-search`, `[role="tablist"]` |
@@ -633,6 +659,9 @@ Unauthenticated calls go straight to `fetch`; the rest use `authFetch`. All reso
 | `verifySignInCode({ email \| phoneNumber, code, trustToken? })` | `POST /auth/api/login/code/verify` → tokens or `{ secondStep }` |
 | `sendSecondStepCode({ ticket, method })` | `POST /auth/api/login/second-step/send` → `{ sent, method, sentTo }` |
 | `verifySecondStep({ ticket, method, code, trustDevice })` | `POST /auth/api/login/second-step/verify` → tokens (+ `trustToken`) |
+| `startGoogleSignIn()` | `GET /auth/api/login/google/start` → `{ url }` (Google's page) |
+| `finishGoogleSignIn({ code, state, trustToken? })` | `POST /auth/api/login/google` → tokens or `{ secondStep }` |
+| `getSignInWays()`, `setFirstPassword({ newPassword })`, `unlinkSignInWay('google')` | `/auth/api/sign-in-ways`, `/set-password`, `DELETE /sign-in-ways/:provider` (auth) — my ways in |
 | `getTwoFactor()`, `startAuthenticator({ issuer })`, `confirmAuthenticator({ code })`, `chooseTwoFactorMethod({ method })` | `/auth/api/two-factor…` (auth) — my second step |
 | `requestPhoneCode({ phoneNumber })`, `verifyPhoneCode({ code })` | `/auth/api/request-phone-otp`, `/verify-phone-otp` (auth) |
 | `qrMatrix(text)`, `groupSecret(secret)` | a QR code as rows of dark/light cells; a key in fours — pure, no React |
@@ -705,6 +734,8 @@ npm test        # node --test test/*.test.js
 npx playwright install chromium-headless-shell   # once
 npm run test:phone
 ```
+
+`test/googleSignIn.test.js` checks what the Google calls send (a local recorder standing in for `@xeplr/auth`): the start and the return carry no token, the ways-in calls do, and `/auth/google` is in the route table. The flow itself is tested in `@xeplr/auth` (`googleSignIn.test.js`), and was run end to end in a browser (the real auth routes on Postgres and Redis, these pages through Vite, Google's page and endpoints stood in) before 1.11.
 
 `test/phone.check.js` opens the nav's dev app (`dev/`, also `npm run dev` on http://localhost:19008) in a real browser at 360, 390 and 430px wide, signed in from `localStorage` with `/auth/api/me` answered in the browser the way `@xeplr/auth` would. It checks that the closed drawer is a bar across the top with the page starting below it; that menu, bell and settings are 44px targets on screen; that settings opens downward on screen; that the open menu is a sheet over a backdrop; that picking a page goes there **and** closes the menu, and tapping beside it closes it; and that the page never scrolls sideways. At 1280px it checks the rail is still 48px down the left. It needs a browser and starts a dev server, so it is not part of `npm test`; run it before releasing a change to how the nav is drawn.
 

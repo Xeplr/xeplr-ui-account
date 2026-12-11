@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useRef } from 'react';
 import { useLoginController } from './useLoginController.js';
 import { useRegisterController } from './useRegisterController.js';
 import { useForgotPasswordController } from './useForgotPasswordController.js';
@@ -9,12 +9,14 @@ import { useAcceptInviteController } from './useAcceptInviteController.js';
 import { useChangePasswordController } from './useChangePasswordController.js';
 import { useProfileController } from './useProfileController.js';
 import { useSignInSecurityController } from './useSignInSecurityController.js';
+import { useSignInWaysController } from './useSignInWaysController.js';
+import { useGoogleSignInController } from './useGoogleSignInController.js';
 import { useUserRolesController } from './useUserRolesController.js';
 import { useAccessMatrixController } from './useAccessMatrixController.js';
 import { useMasterSettingsController } from './useMasterSettingsController.js';
 import { useNavController } from './useNavController.js';
-import { LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, NavDrawer, NavFloatingSettings } from './designs/index.js';
-import { useDesignValidator, LOGIN_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES, RESET_PASSWORD_RULES, RESEND_ACTIVATION_RULES, ACCEPT_INVITE_RULES, CHANGE_PASSWORD_RULES, PROFILE_RULES, SECURITY_RULES, USER_ROLES_MATRIX_RULES, ACCESS_MATRIX_RULES, MASTER_SETTINGS_RULES, NAV_RULES } from './validateDesign.js';
+import { LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, SignInWaysSample, GoogleSignInSample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, NavDrawer, NavFloatingSettings } from './designs/index.js';
+import { useDesignValidator, LOGIN_RULES, LOGIN_GOOGLE_RULE, GOOGLE_SIGN_IN_RULES, SIGN_IN_WAYS_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES, RESET_PASSWORD_RULES, RESEND_ACTIVATION_RULES, ACCEPT_INVITE_RULES, CHANGE_PASSWORD_RULES, PROFILE_RULES, SECURITY_RULES, USER_ROLES_MATRIX_RULES, ACCESS_MATRIX_RULES, MASTER_SETTINGS_RULES, NAV_RULES } from './validateDesign.js';
 import PushPrompt from './designs/PushPrompt.jsx';
 
 /**
@@ -37,7 +39,14 @@ var LOGIN_DESIGNS = { 1: LoginDesign1, 2: LoginDesign2, 3: LoginDesign3, 4: Logi
 // `brand` ({ name, tagline, logo }) is for the view only — LoginDesign1–5 show it.
 export function LoginPage({ design, brand, ...props }) {
   var controller = useLoginController(props);
-  var ref = useDesignValidator('LoginPage', LOGIN_RULES);
+  // The Google button is required only while the server offers Google and
+  // the first step shows — asked when the check runs, not when the page mounts.
+  var now = useRef(controller);
+  now.current = controller;
+  var rules = useRef(LOGIN_RULES.concat([Object.assign({}, LOGIN_GOOGLE_RULE, {
+    when: function() { return now.current.googleOn && now.current.step === 'first'; }
+  })]));
+  var ref = useDesignValidator('LoginPage', rules.current);
   var View = typeof design === 'number' ? LOGIN_DESIGNS[design] : design;
   if (!View) {
     if (design != null) console.warn('[xeplr-ui-account] LoginPage: no built-in design ' + design + ' (use 1–5); showing design 1.');
@@ -99,21 +108,38 @@ export function ChangePasswordPage({ design, ...props }) {
   return <div ref={ref}><View {...controller} /></div>;
 }
 
-// The profile, and under it the sign-in security section (the second step,
-// the mobile number) — shown only when the server offers any of it.
-// `security={MyDesign}` re-skins that section; `security={false}` leaves it
-// out; `issuer` names the account in the authenticator app (the page title
-// when not given).
-export function ProfilePage({ design, security, issuer, ...props }) {
+// The profile, and under it "Ways you sign in" (password, Google) and the
+// sign-in security section (the second step, the mobile number) — each shown
+// only when the server offers any of it. `ways={MyDesign}` / `security={MyDesign}`
+// re-skin those sections; `false` leaves one out; `issuer` names the account
+// in the authenticator app (the page title when not given).
+export function ProfilePage({ design, ways, security, issuer, ...props }) {
   var controller = useProfileController(props);
   var ref = useDesignValidator('ProfilePage', PROFILE_RULES);
   var View = design || ProfileSample;
   return (
     <div ref={ref}>
       <View {...controller} />
+      {ways !== false && <SignInWaysPage design={ways} />}
       {security !== false && <SignInSecurityPage design={security} issuer={issuer} />}
     </div>
   );
+}
+
+export function SignInWaysPage({ design, ...props }) {
+  var controller = useSignInWaysController(props);
+  var ref = useDesignValidator('SignInWaysPage', SIGN_IN_WAYS_RULES);
+  var View = design || SignInWaysSample;
+  return <div ref={ref}><View {...controller} /></div>;
+}
+
+// Where Google sends people back (/auth/google). `design` re-skins it; it
+// receives the sign-in controller's props plus googleStatus and signInPath.
+export function GoogleSignInPage({ design, ...props }) {
+  var controller = useGoogleSignInController(props);
+  var ref = useDesignValidator('GoogleSignInPage', GOOGLE_SIGN_IN_RULES);
+  var View = design || GoogleSignInSample;
+  return <div ref={ref}><View {...controller} /></div>;
 }
 
 export function SignInSecurityPage({ design, ...props }) {

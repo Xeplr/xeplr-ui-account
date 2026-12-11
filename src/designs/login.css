@@ -130,6 +130,37 @@
 
 .xeplr-login-alt { margin: 4px 0 0; text-align: center; color: var(--xeplr-text-secondary); }
 
+/* ─── Continue with Google ─── */
+.xeplr-login-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--xeplr-text-secondary);
+  font-size: 12px;
+}
+.xeplr-login-or::before,
+.xeplr-login-or::after { content: ''; flex: 1 1 0; height: 1px; background: var(--xeplr-border-primary); }
+.xeplr-login-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 44px;
+  border: 1px solid var(--xeplr-border-primary);
+  border-radius: 8px;
+  background: var(--xeplr-bg-secondary);
+  color: var(--xeplr-text-primary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.xeplr-login-google:hover { border-color: var(--xeplr-accent); }
+.xeplr-login-google:disabled { opacity: 0.6; cursor: not-allowed; }
+.xeplr-login-google-mark { flex: none; }
+.xeplr-login-d3 .xeplr-login-google { border-radius: 999px; }
+
 /* ─── Ways in, codes, the second step ─── */
 .xeplr-login-ways {
   display: flex;

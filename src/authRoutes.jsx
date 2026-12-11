@@ -4,7 +4,7 @@ import { Route } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 import {
   LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, ActivatePage,
-  ResendActivationPage, AcceptInvitePage,
+  ResendActivationPage, AcceptInvitePage, GoogleSignInPage,
   NotActivatedPage, ProfilePage, ChangePasswordPage,
   UserRolesPage, AccessMatrixPage, MasterSettingsPage
 } from './pages.jsx';
@@ -25,6 +25,8 @@ var MANIFEST = [
   { key: 'notActivated',   path: '/auth/not-activated',         Page: NotActivatedPage,   group: 'public' },
   { key: 'resendActivation', path: '/auth/resend-activation',   Page: ResendActivationPage, group: 'public' },
   { key: 'acceptInvite',   path: '/auth/accept-invite',         Page: AcceptInvitePage,   group: 'public' },
+  // Where Google sends people back — @xeplr/auth's redirect address is this path on the activation page's site.
+  { key: 'google',         path: '/auth/google',                Page: GoogleSignInPage,   group: 'public' },
   { key: 'profile',        path: '/auth/profile',               Page: ProfilePage,        group: 'account' },
   { key: 'changePassword', path: '/auth/change-password',       Page: ChangePasswordPage, group: 'account' },
   { key: 'userRoles',      path: adminPath('userRoles'),      Page: UserRolesPage,      group: 'admin' },
