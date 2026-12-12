@@ -625,7 +625,16 @@ button.xeplr-nav-drawer-section-head:hover { background: var(--xeplr-bg-hover); 
 
    Nothing here applies above 640px. */
 :root { --xeplr-nav-bar-height: 52px; }
-.xeplr-nav-drawer-backdrop, .xeplr-nav-drawer-burger { display: none; }
+.xeplr-nav-drawer-backdrop { display: none; }
+/* THREE LINES at the top of the collapsed rail: the menu button. The logo
+   would read as Home there, so on a computer the lines take its place; on a
+   phone's bar (below) they sit beside it. */
+.xeplr-nav-drawer-burger { display: none; }
+.xeplr-nav-drawer-collapsed .xeplr-nav-drawer-burger { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 18px; height: 22px; margin: 0 2px; }
+.xeplr-nav-drawer-burger > span { display: block; height: 2px; border-radius: 1px; background: var(--xeplr-text-secondary); }
+@media (min-width: 641px) {
+  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-toggle .xeplr-nav-drawer-logo { display: none; }
+}
 
 @media (max-width: 640px) {
   .xeplr-nav-drawer-collapsed {
@@ -637,8 +646,7 @@ button.xeplr-nav-drawer-section-head:hover { background: var(--xeplr-bg-hover); 
   .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-toggle {
     display: flex; align-items: center; gap: 10px; margin: 0; padding: 8px 10px; min-height: 44px; box-sizing: border-box;
   }
-  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-burger { display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 18px; }
-  .xeplr-nav-drawer-burger > span { display: block; height: 2px; border-radius: 1px; background: var(--xeplr-text-secondary); }
+  .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-burger { height: auto; margin: 0; }
   .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-links,
   .xeplr-nav-drawer-collapsed .xeplr-nav-drawer-bottom { display: none; }
   /* The docked drawer is a bar on top here, so the page needs no room at its

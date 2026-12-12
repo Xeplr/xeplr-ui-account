@@ -161,7 +161,12 @@ export function MasterSettingsPage({ design, ...props }) {
 // page's top-right corner instead. A no-op without a drawer: the plain
 // top-bar path already renders them inline at top-right (NavTopSample's
 // `.xeplr-nav-right`), so there's nothing to move there.
-function NavPageImpl({ design, logo, expandedLogo, navMiddle, drawerPromo, floatingSettings, ...props }) {
+// The xeplr X: the nav's logo when an app gives none, so an app is never
+// left with an empty corner (and people learn the mark).
+export var XEPLR_MARK = new URL('./designs/xeplr-mark.png', import.meta.url).href;
+
+function NavPageImpl({ design, logo: givenLogo, expandedLogo, navMiddle, drawerPromo, floatingSettings, ...props }) {
+  var logo = givenLogo || XEPLR_MARK;
   var controller = useNavController(props);
   var ref = useDesignValidator('NavPage', NAV_RULES);
   var TopBar = design || NavTopSample;

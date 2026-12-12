@@ -296,7 +296,7 @@ Exactly one of two things renders: with at least one visible drawer item, the **
 | `settingsOverrides` | both | `[{ key, path }]`, shown above the built-in items in the settings menu |
 | `notifications` | both | `{ count, onClick }` — the bell shows only when this is given **and** `access.menus` contains `Notifications`; a count above 9 shows `9+` |
 | `push` | both | `{ apiBase, workerUrl?, prompt? }` — **Notifications on this device** in the settings menu (and, with `prompt`, a card asking to turn them on): where the app mounted [`@xeplr/push`](https://www.npmjs.com/package/@xeplr/push)'s routes (e.g. `'/api/push'`). Left out: no switch. See [Push notifications](#push-notifications-on-this-device) |
-| `logo` | both | image URL: the top bar's logo, the collapsed rail's toggle |
+| `logo` | both | image URL: the top bar's logo, the open drawer's mark (the phone bar shows it beside ☰). **Left out: the xeplr X** (`XEPLR_MARK`, exported), so no app has an empty corner |
 | `expandedLogo` | drawer | image URL shown when expanded |
 | `drawerPromo` | drawer | node shown under the links when expanded |
 | `floatingSettings` | drawer | `true` moves the bell and settings out of the rail footer to the page's top-right corner |
@@ -339,7 +339,7 @@ A notification on the phone or computer even when the app is closed, sent by the
 
 The model is `push.js` (`pushSupport`, `pushStatus`, `enablePush`, `disablePush`, `forgetPushDevice`, `keyBytes`), the controller is `usePushController(push)`, and the design is `PushToggle`. Use them directly to put the switch somewhere else.
 
-The drawer toggles by clicking its logo, has a search box when expanded, and its expanded width is resizable by dragging or with the keyboard (arrows, Home/End, Enter or double-click to reset): 180–480px, default 240, remembered per browser in `localStorage` (`xeplr-nav-drawer-width`).
+The drawer opens with the **three lines (☰) at the top of the rail** — not the logo, which there reads as Home — and closes with its logo / « button or **a click anywhere outside it** (the click still reaches what it landed on; the docked [grouped drawer](#grouped-drawer) stays open, since it hides nothing). It has a search box when expanded, and its expanded width is resizable by dragging or with the keyboard (arrows, Home/End, Enter or double-click to reset): 180–480px, default 240, remembered per browser in `localStorage` (`xeplr-nav-drawer-width`).
 
 ### Grouped drawer
 
@@ -362,11 +362,11 @@ const drawerItems = [
 - **Sections are drawn in `drawerGroups` order**, each under a heading with its `icon` and `label` (defaults to `key`). Inside a section items keep the server's order. A section is a place to draw an item, never a reason to show one: items are still matched by **key** against `access.menus` first, and a section with nothing left is not drawn. Section names are written in code (there is no `menus` row for a heading).
 - **Headings fold.** Click to fold a section shut (chevron right) or open (down); `collapsible: false` makes a heading that never folds, `defaultOpen: false` starts one folded. The choice is remembered per browser in `localStorage` (`xeplr-nav-groups-open`, `{ [key]: boolean }`). While a search is typed every section is open. A folded section that holds the current page tints its heading.
 - **It starts open and docked.** The open grouped drawer sits *beside* the page rather than over it: it sets `--xeplr-nav-offset` on `<html>` (its width when open, `48px` as a rail, `0px` on a phone) and adds `html.xeplr-nav-docked`. Reserve it in the app: `.main { margin-left: var(--xeplr-nav-offset, 48px); }`.
-- **Collapse to icons** with the logo / « toggle, as before: the rail is today's rail — every icon, sections set apart by a gap, folded sections ignored (a rail that hid icons would hide pages). The choice is remembered per browser (`xeplr-nav-drawer-open`); a phone always starts closed.
+- **Collapse to icons** with the logo / « toggle (☰ opens it again): the rail is today's rail — every icon, sections set apart by a gap, folded sections ignored (a rail that hid icons would hide pages). The choice is remembered per browser (`xeplr-nav-drawer-open`); a phone always starts closed.
 - An item naming a `group` that is not declared still shows, under a plain heading after the declared sections.
 - The layout is plain functions in `src/navGroups.js` (`layoutDrawer`, `filterDrawerItems`, `isSectionOpen`, `toggleSection`, `readSectionsOpen`/`writeSectionsOpen`, `initialDrawerOpen`/`writeDrawerOpen`), exported for a custom design.
 
-**Without `drawerGroups` nothing changes**: same sections, same rail that starts closed, nothing written to `localStorage` beyond the width, no `--xeplr-nav-offset`.
+**Without `drawerGroups`**: same sections, same rail that starts closed (and closes again on a click outside it), nothing written to `localStorage` beyond the width, no `--xeplr-nav-offset`.
 
 ### On a phone
 
