@@ -1,4 +1,4 @@
-import { memo, useState, useMemo, useEffect } from 'react';
+import { memo, useState, useMemo, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 import AccountMenu from './AccountMenu.jsx';
 import { layoutDrawer, filterDrawerItems, isSectionOpen, sectionHoldsCurrent } from '../navGroups.js';
@@ -69,6 +69,26 @@ function NavDrawer({
       root.style.removeProperty('--xeplr-nav-offset');
     };
   }, [docked, drawerOpen, drawerWidth]);
+
+  // A CLICK BESIDE THE OPEN MENU CLOSES IT. The flat drawer opens OVER the
+  // page, so while it is open the page underneath is half hidden; leaving it
+  // open until its own button is found again is the inconvenience. The click
+  // still reaches what it landed on. Not the docked drawer: it sits beside
+  // the page, hides nothing, and stays open by choice. Not a phone: there the
+  // backdrop catches the tap (and a second close here would reopen it).
+  var asideRef = useRef(null);
+  useEffect(function() {
+    if (!drawerOpen || docked || typeof document === 'undefined') return;
+    function onDown(e) {
+      var aside = asideRef.current;
+      if (!aside || isPhone() || aside.contains(e.target)) return;
+      // The bell and settings floated to the page's corner belong to the nav.
+      if (e.target && e.target.closest && e.target.closest('.xeplr-nav-floating')) return;
+      if (closeDrawer) closeDrawer(); else toggleDrawer();
+    }
+    document.addEventListener('pointerdown', onDown, true);
+    return function() { document.removeEventListener('pointerdown', onDown, true); };
+  }, [drawerOpen, docked, closeDrawer, toggleDrawer]);
 
   // WHERE YOU ARE. An item is the current page when it says so (`active`) or
   // when the URL is its `path` or under it — /tasks is current on /tasks/12
@@ -177,6 +197,7 @@ function NavDrawer({
         tap beside it closes it. */}
     {drawerOpen && <div className="xeplr-nav-drawer-backdrop" onClick={toggleDrawer} aria-hidden="true" />}
     <aside
+      ref={asideRef}
       className={
         'xeplr-nav-drawer'
         + (drawerOpen ? ' xeplr-nav-drawer-expanded' : ' xeplr-nav-drawer-collapsed')
@@ -206,8 +227,9 @@ function NavDrawer({
         {drawerOpen && expandedLogo
           ? <span className="xeplr-nav-drawer-collapse" aria-hidden="true">«</span>
           : (logo && <img src={logo} alt="" className="xeplr-nav-drawer-logo" />)}
-        {/* Three lines beside the logo, shown only on a phone's top bar: there
-            the logo alone does not say "this opens the menu". */}
+        {/* Three lines: what says "this opens the menu". On a computer they
+            take the logo's place at the top of the rail (a logo there reads as
+            Home); on a phone's top bar they sit beside the logo (nav.css). */}
         {!drawerOpen && <span className="xeplr-nav-drawer-burger" aria-hidden="true"><span /><span /><span /></span>}
       </button>
       {/* Own row below the toggle, not squeezed inline beside it — a stacked

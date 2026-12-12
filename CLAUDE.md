@@ -55,6 +55,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - A new auth page/path → `authRoutes.jsx` → `MANIFEST` (+ `pages.jsx`, controller, design, `validateDesign.js` rules).
 - Required ids in a design (e.g. `xeplr-email`, `xeplr-password`) → `validateDesign.js` → `*_RULES`; sample must render them.
 - Sign-in steps / OTP / 2FA → `useLoginController.js`; settings page → `useSignInSecurityController.js`.
+- Drawer opening/closing → `NavDrawer.jsx` (`asideRef` effect, backdrop) + `useNavController.js` (`toggleDrawer`, `closeDrawer`); the ☰ / logo in the toggle → `NavDrawer.jsx` toggle button + nav.css `.xeplr-nav-drawer-burger`.
 - Drawer sections / folding / bottom slot → `navGroups.js` (model) + `NavDrawer.jsx` → `renderSection()`; docking → NavDrawer's `--xeplr-nav-offset` effect + `nav.css` (grouped drawer section).
 - Drawer item filtering, labels, order → `menuLabels.js` → `labelMenuItems()`; built-in settings items → `useNavController.js` → `BUILTIN_SETTINGS_ITEMS`.
 - Access matrix states → `accessStates.js` + `useAccessMatrixController.js`.
@@ -64,7 +65,8 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 
 ## Rules and traps
 - Drawer items whose key is not in `access.menus` are dropped silently — menu names must match the auth `menus` rows exactly.
-- Flat drawer (no `drawerGroups`) must stay byte-for-byte today's behaviour: closed rail, overlay, no `--xeplr-nav-offset`, nothing remembered but width.
+- Flat drawer (no `drawerGroups`): closed rail, overlay, no `--xeplr-nav-offset`, nothing remembered but width; open, a `pointerdown` outside the aside closes it (NavDrawer `asideRef` effect — not docked, not on a phone, where the backdrop does it; `.xeplr-nav-floating` counts as inside).
+- The collapsed rail's toggle shows ☰ (`.xeplr-nav-drawer-burger`), the logo hidden above 640px (nav.css); a phone bar shows both. `NavPage` defaults `logo` to `XEPLR_MARK` (`src/designs/xeplr-mark.png`, via `new URL(…, import.meta.url)`).
   Every grouped-only behaviour hangs off `drawerGroups` (controller `grouped`, NavDrawer `docked`, `section.declared`).
 - Access is REPLACED on every `getMe()`, never merged; on a network error it is kept and a snackbar shown.
 - A network failure during refresh throws, it does not sign out; only a refused/missing refresh token does.
@@ -80,5 +82,5 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
   `@xeplr/auth` (`renewSession`, `authFetchBody`, `authFetchFile`, `authEventStream`, `signInSteps`, `signupApi`,
   `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
   `push`, `pushFlow` (stand-in browser), `nativeSession`.
-- `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (run
+- `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (phones, and desktop: ☰, click-outside closes, `?nologo` → the xeplr mark) (run
   `npx playwright install chromium-headless-shell` once). Not part of `npm test`.

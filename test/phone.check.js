@@ -17,7 +17,9 @@
 //   - picking a page goes there AND closes the menu; tapping beside it closes it;
 //   - settings opens downward, on screen;
 //   - the page never scrolls sideways.
-// And at 1280px, that the rail is still the 48px rail down the left.
+// And at 1280px: the rail is still the 48px rail down the left, topped by
+// three lines (not the logo); open, a click beside it closes it. With no
+// logo given, the nav shows the xeplr X.
 //
 // Plain script: prints its checks, exits non-zero on failure. No framework.
 import { createServer } from 'vite'
@@ -111,7 +113,25 @@ try {
     check('desktop: the rail is 48px down the left, full height', rail && rail.left === 0 && rail.width === 48 && rail.height >= 799, JSON.stringify(rail))
     const links = await page.$$eval('.xeplr-nav-drawer-link', (els) => els.filter((el) => el.getBoundingClientRect().height > 0).length)
     check('desktop: the rail shows every page', links === PAGES.length, String(links))
-    check('desktop: no menu button', (await box(page, '.xeplr-nav-drawer-burger'))?.width === 0)
+    const burger = await box(page, '.xeplr-nav-drawer-toggle .xeplr-nav-drawer-burger')
+    check('desktop: three lines at the top of the rail, not the logo', burger && burger.width > 0 && burger.top < 60 && (await box(page, '.xeplr-nav-drawer-toggle .xeplr-nav-drawer-logo'))?.width === 0, JSON.stringify(burger))
+    await page.getByRole('button', { name: 'Expand menu' }).click()
+    check('desktop: the menu opens over the page', Boolean(await page.$('.xeplr-nav-drawer-expanded')))
+    await page.locator('.xeplr-nav-drawer-search').click()
+    check('desktop: a click inside the menu keeps it open', Boolean(await page.$('.xeplr-nav-drawer-expanded')))
+    await page.mouse.click(900, 400)
+    check('desktop: a click beside the open menu closes it', (await page.$('.xeplr-nav-drawer-expanded')) === null)
+    await page.close()
+  }
+
+  // ── no logo given: the xeplr X ───────────────────────────────────────────
+  console.log('\nno logo')
+  {
+    const { page } = await open(1280)
+    await page.goto(url + 'home?nologo=1', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Expand menu' }).click()
+    const src = await page.$eval('.xeplr-nav-drawer-toggle .xeplr-nav-drawer-logo', (el) => el.getAttribute('src')).catch(() => '')
+    check('the nav shows the xeplr mark when the app gives no logo', /xeplr-mark/.test(src), src)
     await page.close()
   }
 } finally {
