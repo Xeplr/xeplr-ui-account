@@ -596,6 +596,41 @@ export function verifySecondStep({ ticket, method, code, trustDevice }) {
   });
 }
 
+// ── Signing in with Google (@xeplr/auth AUTH_LOGIN_METHODS google) ──
+
+/** → { url }: Google's sign-in page. Send the browser there; Google comes back to /auth/google. */
+export function startGoogleSignIn() {
+  return request('/auth/api/login/google/start');
+}
+
+/** { code, state } from Google's return to /auth/google → tokens, or { secondStep } like loginUser. */
+export function finishGoogleSignIn({ code, state, trustToken }) {
+  return request('/auth/api/login/google', {
+    method: 'POST',
+    body: JSON.stringify({ code, state, trustToken: trustToken || undefined }),
+  });
+}
+
+// ── My ways in (signed in) ──
+
+/** → { methods, password, google: { email, linkedOn, lastUsedOn } | null, phone: { number, verified } | null } */
+export function getSignInWays() {
+  return authFetch('/auth/api/sign-in-ways');
+}
+
+/** A first password, for an account that came by Google (one that has a password uses changePassword). */
+export function setFirstPassword({ newPassword }) {
+  return authFetch('/auth/api/set-password', {
+    method: 'POST',
+    body: JSON.stringify({ newPassword }),
+  });
+}
+
+/** Unlink a way in held outside — 'google'. Refused when it is the only way in. */
+export function unlinkSignInWay(provider) {
+  return authFetch('/auth/api/sign-in-ways/' + encodeURIComponent(provider), { method: 'DELETE' });
+}
+
 // ── My own second step (signed in) ──
 
 export function getTwoFactor() {

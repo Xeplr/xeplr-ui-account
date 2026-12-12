@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { raiseSnackbar } from '@xeplr/ui-utils';
-import { loginUser, getSignInOptions, requestSignInCode, verifySignInCode, sendSecondStepCode, verifySecondStep } from './api.js';
+import { loginUser, getSignInOptions, requestSignInCode, verifySignInCode, sendSecondStepCode, verifySecondStep, startGoogleSignIn, finishGoogleSignIn } from './api.js';
 import { setToken, setRefreshToken, getTrustToken, setTrustToken } from './token.js';
 import { useAccess } from './AccessContext.jsx';
 import { consumeReturnTo } from './returnTo.js';
@@ -19,6 +19,14 @@ import { consumeReturnTo } from './returnTo.js';
 // credential, kept in memory only) — a refresh starts the sign-in again.
 //
 // An older server has no /sign-in-options: then it is the password, as before.
+//
+// GOOGLE is not a way with a tab: when the server offers it (methods has
+// 'google'), the first step shows "Continue with Google" beside the others
+// (`googleOn`, `signInWithGoogle`). The browser goes to Google and comes back
+// to /auth/google (GoogleSignInPage), which calls `finishGoogle(code, state)`
+// on this same controller — so a second step after Google is asked here, the
+// same way as after a password. Where to land afterwards (returnTo.js) is in
+// sessionStorage, so it survives the trip to Google.
 
 var WAY_METHOD = { password: 'password', email: 'email_otp', mobile: 'phone_otp' };
 var DEFAULT_OPTIONS = { methods: ['password'], twoFactor: 'off', twoFactorMethods: [], trustDays: 0 };
@@ -55,6 +63,7 @@ export function useLoginController(options = {}) {
     return function() { live = false; };
   }, []);
 
+  const googleOn = signInOptions.methods.indexOf('google') !== -1;
   const ways = Object.keys(WAY_METHOD).filter(function(w) { return signInOptions.methods.indexOf(WAY_METHOD[w]) !== -1; });
   const asked = searchParams.get('with');
   const way = ways.indexOf(asked) !== -1 ? asked : (ways[0] || 'password');
@@ -156,6 +165,22 @@ export function useLoginController(options = {}) {
     });
   }
 
+  /** "Continue with Google": off to Google's page (options.goTo replaces the browser's navigation, e.g. in tests). */
+  async function signInWithGoogle() {
+    await run(async function() {
+      var started = await startGoogleSignIn();
+      var go = options.goTo || function(url) { window.location.assign(url); };
+      go(started.url);
+    });
+  }
+
+  /** Back from Google with ?code&state (the /auth/google page): tokens, a second step, or the reason it failed. */
+  async function finishGoogle(googleCode, state) {
+    await run(async function() {
+      finish(await finishGoogleSignIn({ code: googleCode, state: state, trustToken: getTrustToken() }));
+    });
+  }
+
   /** In the second step: switch to the authenticator app (nothing to send). */
   function switchToAuthenticator() {
     setError('');
@@ -191,5 +216,9 @@ export function useLoginController(options = {}) {
     switchToAuthenticator,
     trustDevice, setTrustDevice,
     signInOptions,
+    // Google: the button, and the return from Google's page
+    googleOn,
+    signInWithGoogle,
+    finishGoogle,
   };
 }

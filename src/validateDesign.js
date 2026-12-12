@@ -10,7 +10,7 @@ import { useEffect, useRef } from 'react';
  * them at once can never pass.
  *
  * @param {string} componentName - Name of the page (for error messages)
- * @param {Array<{id?: string, role?: string, selector?: string, anyOf?: string[], label: string}>} requiredElements
+ * @param {Array<{id?: string, role?: string, selector?: string, anyOf?: string[], when?: function(): boolean, label: string}>} requiredElements
  */
 export function useDesignValidator(componentName, requiredElements) {
   var containerRef = useRef(null);
@@ -25,6 +25,9 @@ export function useDesignValidator(componentName, requiredElements) {
       var missing = [];
       for (var i = 0; i < requiredElements.length; i++) {
         var rule = requiredElements[i];
+        // A rule that applies only sometimes (`when`, asked at check time):
+        // the Google button, only when the server offers Google.
+        if (rule.when && !rule.when()) continue;
         var found = false;
 
         if (rule.id) {
@@ -67,6 +70,21 @@ export function useDesignValidator(componentName, requiredElements) {
 export var LOGIN_RULES = [
   { anyOf: ['#xeplr-email', '#xeplr-phone', '#xeplr-code'], label: 'Email, mobile number or code input' },
   { selector: 'button[type="submit"]', label: 'Submit button' }
+];
+
+// When the server offers Google (googleOn), the first step must show the
+// "Continue with Google" button — LoginPage adds this rule with a `when`.
+export var LOGIN_GOOGLE_RULE = { id: 'xeplr-google', label: '"Continue with Google" button (the server offers google)' };
+
+// The page Google sends people back to (/auth/google).
+export var GOOGLE_SIGN_IN_RULES = [
+  { id: 'xeplr-google-signin', label: 'Google sign-in root (id="xeplr-google-signin")' }
+];
+
+// "Ways you sign in" on the profile: the root, and — when the account has no
+// password yet — the form that sets one.
+export var SIGN_IN_WAYS_RULES = [
+  { id: 'xeplr-sign-in-ways', label: 'Ways you sign in section (id="xeplr-sign-in-ways")' }
 ];
 
 // The sign-in security section under the profile (SignInSecuritySample). Only
