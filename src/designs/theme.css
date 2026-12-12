@@ -20,6 +20,7 @@
 
 /* ─── Dark ─── */
 .xeplr-theme-dark {
+  color-scheme: dark;
   /* Backgrounds */
   --xeplr-bg-primary: #1a1a1a;
   --xeplr-bg-secondary: #222222;
@@ -31,18 +32,18 @@
   /* Text */
   --xeplr-text-primary: #e0e0e0;
   --xeplr-text-secondary: #aaaaaa;
-  --xeplr-text-muted: #777777;
+  --xeplr-text-muted: #8a8a8a;
   --xeplr-text-disabled: #555555;
 
   /* Borders */
   --xeplr-border-primary: #333333;
   --xeplr-border-secondary: #2a2a2a;
-  --xeplr-border-focus: #646cff;
+  --xeplr-border-focus: #7c83ff;
 
   /* Accent */
-  --xeplr-accent: #646cff;
-  --xeplr-accent-hover: #535bf2;
-  --xeplr-accent-text: #ffffff;
+  --xeplr-accent: #7c83ff;
+  --xeplr-accent-hover: #959bff;
+  --xeplr-accent-text: #0e0f2a;
   --xeplr-accent-muted: #4a4a8a;
 
   /* Semantic */
@@ -79,6 +80,7 @@
 
 /* ─── Light ─── */
 .xeplr-theme-light {
+  color-scheme: light;
   --xeplr-bg-primary: #fafafa;
   --xeplr-bg-secondary: #f5f5f5;
   --xeplr-bg-tertiary: #ffffff;
@@ -87,16 +89,16 @@
   --xeplr-bg-overlay: rgba(0, 0, 0, 0.15);
 
   --xeplr-text-primary: #333333;
-  --xeplr-text-secondary: #666666;
-  --xeplr-text-muted: #999999;
+  --xeplr-text-secondary: #555555;
+  --xeplr-text-muted: #6e6e6e;
   --xeplr-text-disabled: #cccccc;
 
   --xeplr-border-primary: #dddddd;
   --xeplr-border-secondary: #eeeeee;
-  --xeplr-border-focus: #646cff;
+  --xeplr-border-focus: #535bf2;
 
-  --xeplr-accent: #646cff;
-  --xeplr-accent-hover: #535bf2;
+  --xeplr-accent: #535bf2;
+  --xeplr-accent-hover: #4249d9;
   --xeplr-accent-text: #ffffff;
   --xeplr-accent-muted: #b0b0e0;
 
@@ -106,7 +108,7 @@
   --xeplr-danger: #cc0000;
   --xeplr-danger-bg: #ffe0e0;
   --xeplr-danger-border: #f5c6c6;
-  --xeplr-warning: #e67e00;
+  --xeplr-warning: #a85d00;
   --xeplr-warning-bg: #fff3e0;
   --xeplr-info: #2a6cb5;
   --xeplr-info-bg: #e8f0ff;
@@ -130,6 +132,7 @@
 
 /* ─── Medium (balanced gray) ─── */
 .xeplr-theme-medium {
+  color-scheme: dark;
   --xeplr-bg-primary: #2c2c2e;
   --xeplr-bg-secondary: #3a3a3c;
   --xeplr-bg-tertiary: #48484a;
@@ -138,23 +141,23 @@
   --xeplr-bg-overlay: rgba(0, 0, 0, 0.35);
 
   --xeplr-text-primary: #e5e5e7;
-  --xeplr-text-secondary: #b0b0b2;
-  --xeplr-text-muted: #8e8e93;
+  --xeplr-text-secondary: #c0c0c2;
+  --xeplr-text-muted: #ababaf;
   --xeplr-text-disabled: #636366;
 
   --xeplr-border-primary: #48484a;
   --xeplr-border-secondary: #3a3a3c;
-  --xeplr-border-focus: #7b7fff;
+  --xeplr-border-focus: #8b8fff;
 
-  --xeplr-accent: #7b7fff;
-  --xeplr-accent-hover: #6a6ef0;
-  --xeplr-accent-text: #ffffff;
+  --xeplr-accent: #8b8fff;
+  --xeplr-accent-hover: #a0a3ff;
+  --xeplr-accent-text: #111133;
   --xeplr-accent-muted: #5a5a9a;
 
   --xeplr-success: #7cd87c;
   --xeplr-success-bg: #253025;
   --xeplr-success-border: #5aaa5a;
-  --xeplr-danger: #ff7070;
+  --xeplr-danger: #ff7a7a;
   --xeplr-danger-bg: #402020;
   --xeplr-danger-border: #6a2a2a;
   --xeplr-warning: #ffbb55;
@@ -172,7 +175,7 @@
   --xeplr-tag-border: #4a4a5a;
   --xeplr-tag-text: #aaaadd;
   --xeplr-badge-bg: #3a3a3c;
-  --xeplr-badge-text: #8e8e93;
+  --xeplr-badge-text: #ababaf;
 
   --xeplr-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
   --xeplr-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
@@ -181,6 +184,7 @@
 
 /* ─── Bright (vibrant, energetic) ─── */
 .xeplr-theme-bright {
+  color-scheme: light;
   --xeplr-bg-primary: #ffffff;
   --xeplr-bg-secondary: #f0f2ff;
   --xeplr-bg-tertiary: #ffffff;
@@ -190,25 +194,25 @@
 
   --xeplr-text-primary: #1a1a2e;
   --xeplr-text-secondary: #444466;
-  --xeplr-text-muted: #888899;
+  --xeplr-text-muted: #666680;
   --xeplr-text-disabled: #bbbbcc;
 
   --xeplr-border-primary: #d0d4ee;
   --xeplr-border-secondary: #e0e4f4;
-  --xeplr-border-focus: #5b5fff;
+  --xeplr-border-focus: #4a4ef0;
 
-  --xeplr-accent: #5b5fff;
-  --xeplr-accent-hover: #4a4ef0;
+  --xeplr-accent: #4a4ef0;
+  --xeplr-accent-hover: #3a3ee0;
   --xeplr-accent-text: #ffffff;
   --xeplr-accent-muted: #c0c2f0;
 
-  --xeplr-success: #1aaa55;
+  --xeplr-success: #16824a;
   --xeplr-success-bg: #e0fae8;
   --xeplr-success-border: #2ecc71;
-  --xeplr-danger: #e53e3e;
+  --xeplr-danger: #d03030;
   --xeplr-danger-bg: #ffe8e8;
   --xeplr-danger-border: #fc8181;
-  --xeplr-warning: #dd8800;
+  --xeplr-warning: #a86400;
   --xeplr-warning-bg: #fff6e0;
   --xeplr-info: #3182ce;
   --xeplr-info-bg: #e0efff;
@@ -228,4 +232,212 @@
   --xeplr-shadow-sm: 0 1px 3px rgba(90, 90, 180, 0.08);
   --xeplr-shadow-md: 0 4px 12px rgba(90, 90, 180, 0.1);
   --xeplr-shadow-lg: 0 8px 24px rgba(90, 90, 180, 0.15);
+}
+
+/* ─── Forest (dark green, the xeplr X) ─── */
+.xeplr-theme-forest {
+  color-scheme: dark;
+  --xeplr-bg-primary: #0f1a14;
+  --xeplr-bg-secondary: #15241b;
+  --xeplr-bg-tertiary: #1c2e23;
+  --xeplr-bg-hover: #1d3326;
+  --xeplr-bg-active: #1c3a28;
+  --xeplr-bg-overlay: rgba(0, 0, 0, 0.5);
+
+  --xeplr-text-primary: #e3efe7;
+  --xeplr-text-secondary: #a7c2b1;
+  --xeplr-text-muted: #88a593;
+  --xeplr-text-disabled: #4d6656;
+
+  --xeplr-border-primary: #27402f;
+  --xeplr-border-secondary: #1f3427;
+  --xeplr-border-focus: #2fd06c;
+
+  --xeplr-accent: #2fd06c;
+  --xeplr-accent-hover: #4ade80;
+  --xeplr-accent-text: #052814;
+  --xeplr-accent-muted: #1f6b3d;
+
+  --xeplr-success: #5fe08f;
+  --xeplr-success-bg: #163222;
+  --xeplr-success-border: #3fae6a;
+  --xeplr-danger: #ff7b7b;
+  --xeplr-danger-bg: #3a1616;
+  --xeplr-danger-border: #6a2626;
+  --xeplr-warning: #ffb84d;
+  --xeplr-warning-bg: #2e2410;
+  --xeplr-info: #7cc4ff;
+  --xeplr-info-bg: #13283a;
+  --xeplr-info-border: #4a9edb;
+
+  --xeplr-input-bg: #15241b;
+  --xeplr-input-border: #33523e;
+  --xeplr-input-text: #e3efe7;
+  --xeplr-input-placeholder: #6b8a77;
+
+  --xeplr-tag-bg: #1c3326;
+  --xeplr-tag-border: #2b4d38;
+  --xeplr-tag-text: #8fd9ac;
+  --xeplr-badge-bg: #1c2e23;
+  --xeplr-badge-text: #88a593;
+
+  --xeplr-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --xeplr-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --xeplr-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Ocean (deep navy) ─── */
+.xeplr-theme-ocean {
+  color-scheme: dark;
+  --xeplr-bg-primary: #0b1726;
+  --xeplr-bg-secondary: #10213a;
+  --xeplr-bg-tertiary: #162b48;
+  --xeplr-bg-hover: #18304f;
+  --xeplr-bg-active: #173a63;
+  --xeplr-bg-overlay: rgba(0, 0, 0, 0.5);
+
+  --xeplr-text-primary: #e2ecf8;
+  --xeplr-text-secondary: #a9bdd6;
+  --xeplr-text-muted: #8aa1bd;
+  --xeplr-text-disabled: #4a5f7a;
+
+  --xeplr-border-primary: #22385a;
+  --xeplr-border-secondary: #1a2d4a;
+  --xeplr-border-focus: #4da6ff;
+
+  --xeplr-accent: #4da6ff;
+  --xeplr-accent-hover: #6db6ff;
+  --xeplr-accent-text: #03152a;
+  --xeplr-accent-muted: #1f4a7a;
+
+  --xeplr-success: #5fd68f;
+  --xeplr-success-bg: #12302a;
+  --xeplr-success-border: #3aa36b;
+  --xeplr-danger: #ff7f7f;
+  --xeplr-danger-bg: #3a1620;
+  --xeplr-danger-border: #6a2633;
+  --xeplr-warning: #ffb547;
+  --xeplr-warning-bg: #2e2412;
+  --xeplr-info: #7cc4ff;
+  --xeplr-info-bg: #12294a;
+  --xeplr-info-border: #4a9edb;
+
+  --xeplr-input-bg: #10213a;
+  --xeplr-input-border: #2c4670;
+  --xeplr-input-text: #e2ecf8;
+  --xeplr-input-placeholder: #66809f;
+
+  --xeplr-tag-bg: #15304f;
+  --xeplr-tag-border: #24477a;
+  --xeplr-tag-text: #9cc8ff;
+  --xeplr-badge-bg: #162b48;
+  --xeplr-badge-text: #8aa1bd;
+
+  --xeplr-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --xeplr-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --xeplr-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+/* ─── Sand (warm light) ─── */
+.xeplr-theme-sand {
+  color-scheme: light;
+  --xeplr-bg-primary: #faf6ef;
+  --xeplr-bg-secondary: #f1e9dc;
+  --xeplr-bg-tertiary: #fffdf9;
+  --xeplr-bg-hover: #f3ebde;
+  --xeplr-bg-active: #f3e0c4;
+  --xeplr-bg-overlay: rgba(60, 40, 10, 0.18);
+
+  --xeplr-text-primary: #2b2620;
+  --xeplr-text-secondary: #5e5446;
+  --xeplr-text-muted: #71665a;
+  --xeplr-text-disabled: #b8ab98;
+
+  --xeplr-border-primary: #e2d6c3;
+  --xeplr-border-secondary: #ece3d4;
+  --xeplr-border-focus: #a34a06;
+
+  --xeplr-accent: #a34a06;
+  --xeplr-accent-hover: #8a3e04;
+  --xeplr-accent-text: #ffffff;
+  --xeplr-accent-muted: #e8c9a6;
+
+  --xeplr-success: #2f7a3a;
+  --xeplr-success-bg: #e6f2e3;
+  --xeplr-success-border: #5a9e62;
+  --xeplr-danger: #b42318;
+  --xeplr-danger-bg: #fbe4df;
+  --xeplr-danger-border: #eba79e;
+  --xeplr-warning: #9a5800;
+  --xeplr-warning-bg: #fbefd9;
+  --xeplr-info: #2d5f9a;
+  --xeplr-info-bg: #e4edf8;
+  --xeplr-info-border: #7fa5d3;
+
+  --xeplr-input-bg: #fffdf9;
+  --xeplr-input-border: #d6c7b0;
+  --xeplr-input-text: #2b2620;
+  --xeplr-input-placeholder: #9a8e7d;
+
+  --xeplr-tag-bg: #f3e6d2;
+  --xeplr-tag-border: #e2cfb2;
+  --xeplr-tag-text: #7a4a12;
+  --xeplr-badge-bg: #efe6d8;
+  --xeplr-badge-text: #71665a;
+
+  --xeplr-shadow-sm: 0 1px 2px rgba(80, 55, 20, 0.08);
+  --xeplr-shadow-md: 0 4px 12px rgba(80, 55, 20, 0.1);
+  --xeplr-shadow-lg: 0 8px 24px rgba(80, 55, 20, 0.14);
+}
+
+/* ─── Slate (cool light, teal) ─── */
+.xeplr-theme-slate {
+  color-scheme: light;
+  --xeplr-bg-primary: #f4f6f9;
+  --xeplr-bg-secondary: #e9edf2;
+  --xeplr-bg-tertiary: #ffffff;
+  --xeplr-bg-hover: #e8ecf1;
+  --xeplr-bg-active: #d5ecea;
+  --xeplr-bg-overlay: rgba(15, 30, 45, 0.18);
+
+  --xeplr-text-primary: #1e2733;
+  --xeplr-text-secondary: #4a5768;
+  --xeplr-text-muted: #58667a;
+  --xeplr-text-disabled: #b0bac7;
+
+  --xeplr-border-primary: #d3dae3;
+  --xeplr-border-secondary: #e2e7ed;
+  --xeplr-border-focus: #0f766e;
+
+  --xeplr-accent: #0f766e;
+  --xeplr-accent-hover: #0b5f58;
+  --xeplr-accent-text: #ffffff;
+  --xeplr-accent-muted: #a8d5d1;
+
+  --xeplr-success: #1d7a45;
+  --xeplr-success-bg: #e2f3e9;
+  --xeplr-success-border: #5aae7f;
+  --xeplr-danger: #c0262d;
+  --xeplr-danger-bg: #fbe3e4;
+  --xeplr-danger-border: #eda4a7;
+  --xeplr-warning: #9a5b00;
+  --xeplr-warning-bg: #fcf0dc;
+  --xeplr-info: #2563a8;
+  --xeplr-info-bg: #e3edf8;
+  --xeplr-info-border: #7aa6d6;
+
+  --xeplr-input-bg: #ffffff;
+  --xeplr-input-border: #c3ccd8;
+  --xeplr-input-text: #1e2733;
+  --xeplr-input-placeholder: #8b97a6;
+
+  --xeplr-tag-bg: #e0f0ee;
+  --xeplr-tag-border: #bfe0dc;
+  --xeplr-tag-text: #0f5f58;
+  --xeplr-badge-bg: #e6eaf0;
+  --xeplr-badge-text: #58667a;
+
+  --xeplr-shadow-sm: 0 1px 2px rgba(15, 30, 45, 0.06);
+  --xeplr-shadow-md: 0 4px 12px rgba(15, 30, 45, 0.08);
+  --xeplr-shadow-lg: 0 8px 24px rgba(15, 30, 45, 0.12);
 }

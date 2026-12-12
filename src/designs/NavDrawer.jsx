@@ -27,7 +27,7 @@ function isPhone() {
 
 function NavDrawer({
   drawerOpen, toggleDrawer, closeDrawer, drawerItems, expandedLogo, logo, drawerPromo,
-  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push,
+  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice,
   hideFooterIcons, drawerGroups, drawerSectionsOpen, toggleDrawerSection,
   drawerWidth, drawerResizing, startDrawerResize, resetDrawerWidth, nudgeDrawerWidth, drawerWidthBounds
 }) {
@@ -268,7 +268,7 @@ function NavDrawer({
             placement="top" triggerLabel={drawerOpen ? 'Settings' : undefined}
             user={user} accountItems={accountItems}
             accountOpen={accountOpen} toggleAccount={toggleAccount} closeAccount={closeAccount}
-            accountRef={accountRef} logout={logout} push={push}
+            accountRef={accountRef} logout={logout} push={push} themeChoice={themeChoice}
           />
         </div>
       )}

@@ -134,6 +134,27 @@ try {
     check('the nav shows the xeplr mark when the app gives no logo', /xeplr-mark/.test(src), src)
     await page.close()
   }
+
+  // ── Theme in the settings menu ───────────────────────────────────────────
+  console.log('\ntheme')
+  {
+    const { page, errors } = await open(1280)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const options = await page.$$eval('.xeplr-nav-theme-option', (els) => els.map((el) => el.textContent.trim()))
+    check('settings: eight themes to pick from', options.join(',') === 'Dark,Medium,Forest,Ocean,Light,Bright,Sand,Slate', options.join(','))
+    const menu = await box(page, '.xeplr-nav-account-menu')
+    check('settings: the menu with themes stays on screen', menu && menu.top >= 0 && menu.bottom <= 800 && menu.left >= 0 && menu.right <= 1280, JSON.stringify(menu))
+    await page.getByRole('menuitemradio', { name: 'Sand' }).click()
+    check('picking Sand paints the app in Sand', Boolean(await page.$('.xeplr-theme-sand .dev-app')))
+    check('the menu stays open to compare', Boolean(await page.$('.xeplr-nav-account-menu')))
+    check('Sand is marked as chosen', (await page.getByRole('menuitemradio', { name: 'Sand' }).getAttribute('aria-checked')) === 'true')
+    const bg = await page.$eval('.xeplr-nav-drawer', (el) => getComputedStyle(el).backgroundColor)
+    await page.reload({ waitUntil: 'networkidle' })
+    check('after a reload it is still Sand', Boolean(await page.$('.xeplr-theme-sand .dev-app')))
+    check('the rail takes the theme colours', bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(34, 34, 34)', bg)
+    check('theme: no page errors', errors.length === 0, errors.join('; '))
+    await page.close()
+  }
 } finally {
   await browser.close()
   await server.close()

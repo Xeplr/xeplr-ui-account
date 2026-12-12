@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import PushToggle from './PushToggle.jsx';
+import ThemePicker from './ThemePicker.jsx';
 
 // The settings trigger — a gear icon, parallel to NotificationsBell's bell
 // icon — and its dropdown. Used two places: top-right of the top bar
@@ -16,9 +17,11 @@ import PushToggle from './PushToggle.jsx';
 // expanded (matching how its other items show a label), omits it when
 // collapsed; the top bar never passes it (icon-only, no room). `push`, when
 // the app passed NavPage one, adds "Notifications on this device" above Logout.
+// `themeChoice` (from useNavController, when a ThemeProvider is above) adds the
+// Theme swatches; picking one keeps the menu open so themes can be compared.
 function AccountMenu({
   user, accountItems, placement, triggerLabel,
-  accountOpen, toggleAccount, closeAccount, accountRef, logout, push
+  accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
 }) {
   var label = (user && (user.name || user.email)) || 'Account';
   var initial = label.charAt(0).toUpperCase();
@@ -59,6 +62,8 @@ function AccountMenu({
               </Link>
             );
           })}
+
+          {themeChoice && <ThemePicker themeChoice={themeChoice} />}
 
           {push && <PushToggle push={push} />}
 

@@ -184,6 +184,27 @@
 .xeplr-nav-account-divider { height: 1px; margin: 6px 0; background: var(--xeplr-border-secondary); }
 
 /* "Notifications on this device" (PushToggle.jsx) — a switch, not a link. */
+.xeplr-nav-theme { padding: 6px 10px 8px; }
+.xeplr-nav-theme-title { font-size: 12px; font-weight: 600; color: var(--xeplr-text-secondary); margin-bottom: 6px; }
+.xeplr-nav-theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.xeplr-nav-theme-option {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 4px 2px; border: none; border-radius: 6px; background: none; cursor: pointer;
+  color: var(--xeplr-text-secondary); font-size: 11px; min-width: 0;
+}
+.xeplr-nav-theme-option:hover { background: var(--xeplr-bg-hover); color: var(--xeplr-text-primary); }
+.xeplr-nav-theme-option:focus-visible { outline: 2px solid var(--xeplr-border-focus); outline-offset: 1px; }
+.xeplr-nav-theme-option-on { color: var(--xeplr-text-primary); font-weight: 600; }
+.xeplr-nav-theme-swatch {
+  position: relative; display: block; width: 36px; height: 26px; border-radius: 6px; overflow: hidden;
+  background: var(--xeplr-bg-primary); border: 1px solid var(--xeplr-border-primary);
+  box-shadow: 0 0 0 2px transparent;
+}
+.xeplr-nav-theme-option-on .xeplr-nav-theme-swatch { box-shadow: 0 0 0 2px var(--xeplr-accent); }
+.xeplr-nav-theme-swatch-panel { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: var(--xeplr-bg-secondary); border-right: 1px solid var(--xeplr-border-primary); }
+.xeplr-nav-theme-swatch-accent { position: absolute; right: 5px; bottom: 5px; width: 14px; height: 7px; border-radius: 3px; background: var(--xeplr-accent); }
+.xeplr-nav-theme-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 .xeplr-nav-push { padding: 8px 10px; }
 .xeplr-nav-push-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .xeplr-nav-push-label { font-size: 13px; color: var(--xeplr-text-primary); }

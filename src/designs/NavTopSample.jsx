@@ -11,7 +11,7 @@ import './nav.css';
 // notifications bell when `notifications` is set.
 function NavTopSample({
   logo, navMiddle,
-  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push
+  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
 }) {
   return (
     <header className="xeplr-nav xeplr-nav-top">
@@ -24,7 +24,7 @@ function NavTopSample({
         <AccountMenu
           user={user} accountItems={accountItems}
           accountOpen={accountOpen} toggleAccount={toggleAccount} closeAccount={closeAccount}
-          accountRef={accountRef} logout={logout} push={push}
+          accountRef={accountRef} logout={logout} push={push} themeChoice={themeChoice}
         />
       </div>
     </header>

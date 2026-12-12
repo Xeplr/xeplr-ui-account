@@ -49,7 +49,7 @@ export { pushSupport, pushStatus, enablePush, disablePush, forgetPushDevice, key
 export { promptFor, promptDismissedAt, dismissPrompt, PROMPT_AGAIN_DAYS } from './pushPrompt.js';
 
 // Theme
-export { ThemeProvider, useTheme, useThemeStrict, BUILT_IN_THEMES, DEFAULT_THEME } from './ThemeContext.jsx';
+export { ThemeProvider, useTheme, useThemeStrict, BUILT_IN_THEMES, DEFAULT_THEME, THEME_LABELS, themeLabel } from './ThemeContext.jsx';
 
 // Access control
 export { AccessProvider, useAccess, useAccessStrict } from './AccessContext.jsx';
