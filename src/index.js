@@ -52,7 +52,7 @@ export { pushSupport, pushStatus, enablePush, disablePush, forgetPushDevice, key
 export { promptFor, promptDismissedAt, dismissPrompt, PROMPT_AGAIN_DAYS } from './pushPrompt.js';
 
 // Theme
-export { ThemeProvider, useTheme, useThemeStrict, BUILT_IN_THEMES, DEFAULT_THEME } from './ThemeContext.jsx';
+export { ThemeProvider, useTheme, useThemeStrict, BUILT_IN_THEMES, DEFAULT_THEME, THEME_LABELS, themeLabel } from './ThemeContext.jsx';
 
 // Access control
 export { AccessProvider, useAccess, useAccessStrict } from './AccessContext.jsx';
@@ -72,7 +72,7 @@ export { useDesignValidator, LOGIN_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES,
 export { LoginSample, LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, AccountMenu, NavDrawer, NavFloatingSettings, NotificationsBell, PushToggle, PushPrompt } from './designs/index.js';
 
 // Ready-made pages (controller + sample design wired together; each takes an optional `design` prop)
-export { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, ResendActivationPage, AcceptInvitePage, ActivatePage, NotActivatedPage, ChangePasswordPage, ProfilePage, SignInSecurityPage, SignInWaysPage, GoogleSignInPage, UserRolesPage, AccessMatrixPage, MasterSettingsPage, NavPage } from './pages.jsx';
+export { LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, ResendActivationPage, AcceptInvitePage, ActivatePage, NotActivatedPage, ChangePasswordPage, ProfilePage, SignInSecurityPage, SignInWaysPage, GoogleSignInPage, UserRolesPage, AccessMatrixPage, MasterSettingsPage, NavPage, XEPLR_MARK } from './pages.jsx';
 
 // One-call auth routing — mount every auth page with no boilerplate; override just what you want
 export { authRoutes, authPath } from './authRoutes.jsx';

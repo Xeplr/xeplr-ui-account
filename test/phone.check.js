@@ -17,7 +17,9 @@
 //   - picking a page goes there AND closes the menu; tapping beside it closes it;
 //   - settings opens downward, on screen;
 //   - the page never scrolls sideways.
-// And at 1280px, that the rail is still the 48px rail down the left.
+// And at 1280px: the rail is still the 48px rail down the left, topped by
+// three lines (not the logo); open, a click beside it closes it. With no
+// logo given, the nav shows the xeplr X.
 //
 // Plain script: prints its checks, exits non-zero on failure. No framework.
 import { createServer } from 'vite'
@@ -111,7 +113,46 @@ try {
     check('desktop: the rail is 48px down the left, full height', rail && rail.left === 0 && rail.width === 48 && rail.height >= 799, JSON.stringify(rail))
     const links = await page.$$eval('.xeplr-nav-drawer-link', (els) => els.filter((el) => el.getBoundingClientRect().height > 0).length)
     check('desktop: the rail shows every page', links === PAGES.length, String(links))
-    check('desktop: no menu button', (await box(page, '.xeplr-nav-drawer-burger'))?.width === 0)
+    const burger = await box(page, '.xeplr-nav-drawer-toggle .xeplr-nav-drawer-burger')
+    check('desktop: three lines at the top of the rail, not the logo', burger && burger.width > 0 && burger.top < 60 && (await box(page, '.xeplr-nav-drawer-toggle .xeplr-nav-drawer-logo'))?.width === 0, JSON.stringify(burger))
+    await page.getByRole('button', { name: 'Expand menu' }).click()
+    check('desktop: the menu opens over the page', Boolean(await page.$('.xeplr-nav-drawer-expanded')))
+    await page.locator('.xeplr-nav-drawer-search').click()
+    check('desktop: a click inside the menu keeps it open', Boolean(await page.$('.xeplr-nav-drawer-expanded')))
+    await page.mouse.click(900, 400)
+    check('desktop: a click beside the open menu closes it', (await page.$('.xeplr-nav-drawer-expanded')) === null)
+    await page.close()
+  }
+
+  // ── no logo given: the xeplr X ───────────────────────────────────────────
+  console.log('\nno logo')
+  {
+    const { page } = await open(1280)
+    await page.goto(url + 'home?nologo=1', { waitUntil: 'networkidle' })
+    await page.getByRole('button', { name: 'Expand menu' }).click()
+    const src = await page.$eval('.xeplr-nav-drawer-toggle .xeplr-nav-drawer-logo', (el) => el.getAttribute('src')).catch(() => '')
+    check('the nav shows the xeplr mark when the app gives no logo', /xeplr-mark/.test(src), src)
+    await page.close()
+  }
+
+  // ── Theme in the settings menu ───────────────────────────────────────────
+  console.log('\ntheme')
+  {
+    const { page, errors } = await open(1280)
+    await page.getByRole('button', { name: 'Settings' }).click()
+    const options = await page.$$eval('.xeplr-nav-theme-option', (els) => els.map((el) => el.textContent.trim()))
+    check('settings: eight themes to pick from', options.join(',') === 'Dark,Medium,Forest,Ocean,Light,Bright,Sand,Slate', options.join(','))
+    const menu = await box(page, '.xeplr-nav-account-menu')
+    check('settings: the menu with themes stays on screen', menu && menu.top >= 0 && menu.bottom <= 800 && menu.left >= 0 && menu.right <= 1280, JSON.stringify(menu))
+    await page.getByRole('menuitemradio', { name: 'Sand' }).click()
+    check('picking Sand paints the app in Sand', Boolean(await page.$('.xeplr-theme-sand .dev-app')))
+    check('the menu stays open to compare', Boolean(await page.$('.xeplr-nav-account-menu')))
+    check('Sand is marked as chosen', (await page.getByRole('menuitemradio', { name: 'Sand' }).getAttribute('aria-checked')) === 'true')
+    const bg = await page.$eval('.xeplr-nav-drawer', (el) => getComputedStyle(el).backgroundColor)
+    await page.reload({ waitUntil: 'networkidle' })
+    check('after a reload it is still Sand', Boolean(await page.$('.xeplr-theme-sand .dev-app')))
+    check('the rail takes the theme colours', bg !== 'rgba(0, 0, 0, 0)' && bg !== 'rgb(34, 34, 34)', bg)
+    check('theme: no page errors', errors.length === 0, errors.join('; '))
     await page.close()
   }
 } finally {

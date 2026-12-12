@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { labelMenuItems } from './menuLabels.js';
 import { useAccessStrict } from './AccessContext.jsx';
+import { useTheme, themeLabel } from './ThemeContext.jsx';
 import { authPath } from './authRoutes.jsx';
 import { initialDrawerOpen, writeDrawerOpen, readSectionsOpen, writeSectionsOpen, toggleSection } from './navGroups.js';
 
@@ -227,6 +228,21 @@ export function useNavController(props) {
 
   var notificationsAllowed = allowedMenus.indexOf(NOTIFICATIONS_MENU_NAME) !== -1;
 
+  // "Theme" in the settings menu: each person picks their own, remembered on
+  // this browser by ThemeProvider. No ThemeProvider (or one theme) → no choice.
+  var themeCtx = useTheme();
+  var themeNow = themeCtx && themeCtx.theme;
+  var themeSet = themeCtx && themeCtx.setTheme;
+  var themeList = themeCtx && themeCtx.themes;
+  var themeChoice = useMemo(function() {
+    if (!themeSet || !themeList || themeList.length < 2) return null;
+    return {
+      current: themeNow,
+      choices: themeList.map(function(name) { return { name: name, label: themeLabel(name) }; }),
+      pick: themeSet
+    };
+  }, [themeNow, themeSet, themeList]);
+
   // Role-filter the app's own drawer catalog down to what this user can see —
   // matched by KEY, shown by the LABEL the server holds, in the server's order.
   var drawerItems = useMemo(function() {
@@ -239,6 +255,7 @@ export function useNavController(props) {
     notifications: notificationsAllowed ? (props.notifications || null) : null,
     logout: accessCtx.logout,
     push: props.push && props.push.apiBase ? props.push : null,
+    themeChoice: themeChoice,
 
     accountOpen: accountOpen,
     toggleAccount: toggleAccount,

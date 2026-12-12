@@ -28,14 +28,14 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
 - `src/adminApi.js` (users/roles/access toggles/menu items), `src/masterApi.js` (`MASTER_TYPES`, `/auth/api/admin/master/*`),
   `src/accessStates.js` (enabled/disabled/hidden cell logic, internal), `src/adminUrlState.js` (admin screens' URL keys, internal),
   `src/menuLabels.js` → `labelMenuItems(catalog, access)`, `src/qrCode.js` (`qrMatrix`), `src/push.js` (`enablePush`, `pushStatus`, …).
-- `src/ThemeContext.jsx` — `ThemeProvider`, `useTheme`, `BUILT_IN_THEMES`; tokens in `designs/theme.css` (`--xeplr-*`).
+- `src/ThemeContext.jsx` — `ThemeProvider` (`themes` prop), `useTheme`, `BUILT_IN_THEMES` (8, menu order), `themeLabel`; tokens in `designs/theme.css` (`--xeplr-*`, `color-scheme` per theme).
 - Feature → controller → design → rules → page:
   - Sign-in: `useLoginController` (steps first/code/second; `googleOn`, `signInWithGoogle`, `finishGoogle`) → `LoginDesigns.jsx` (`LoginDesign1–5`), `LoginSample`/`LoginForm` (+ `GoogleButton`) → `LOGIN_RULES` + `LOGIN_GOOGLE_RULE` (with `when`) → `LoginPage` (`design` = component or 1–5)
   - Back from Google (`/auth/google`): `useGoogleSignInController` (wraps the login controller; sends code+state once via module `_sent`) → `GoogleSignInSample` → `GOOGLE_SIGN_IN_RULES` → `GoogleSignInPage`
   - Register / Forgot / Reset / Activate / Resend / Accept invite: `use<Name>Controller` → `<Name>Sample.jsx` → `<NAME>_RULES` → `<Name>Page`; `NotActivatedPage` has no controller
   - Account: `useChangePasswordController`, `useProfileController`, `useSignInSecurityController` (2FA, QR), `useSignInWaysController` (password set?, Google linked, first password, unlink) → `ChangePasswordSample`, `ProfileSample`, `SignInSecuritySample`, `SignInWaysSample` → `ProfilePage` also embeds ways (`SignInWaysPage`) + security
   - Admin: `useUserRolesController` → `UserRolesMatrixSample`; `useAccessMatrixController` (biggest) → `AccessMatrixSample`; `useMasterSettingsController` → `MasterSettingsSample`; tabs in `AdminTabs.jsx`
-  - Nav: `useNavController` (drawer items via `labelMenuItems`, `drawerGroups` + fold state, drawer width, notifications) → `NavTopSample` | `NavDrawer` (+ `NavFloatingSettings`, `AccountMenu`, `NotificationsBell`, `PushToggle`) → `NAV_RULES` → `NavPage` (memo)
+  - Nav: `useNavController` (drawer items via `labelMenuItems`, `drawerGroups` + fold state, drawer width, notifications) → `NavTopSample` | `NavDrawer` (+ `NavFloatingSettings`, `AccountMenu`, `ThemePicker` (from the controller's `themeChoice`), `NotificationsBell`, `PushToggle`) → `NAV_RULES` → `NavPage` (memo)
   - Push: `usePushController` → `PushToggle`; worker `sw/xeplr-push-sw.js`, served at root by `vite.js` → `xeplrPushWorker()`.
 - `src/native/` (`@xeplr/ui-account/native` via `native/index.js`): `storage.js` (`hydrateStorage` puts AsyncStorage behind
   `globalThis.localStorage`), `session.js` (`startSession`, `useSession`, `signIn`, `finishSecondStep`, `signOut`, `refreshAccess`),
@@ -57,16 +57,18 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - Required ids in a design (e.g. `xeplr-email`, `xeplr-password`) → `validateDesign.js` → `*_RULES`; sample must render them.
 - Sign-in steps / OTP / 2FA → `useLoginController.js`; settings page → `useSignInSecurityController.js`.
 - Google sign-in → button/redirect in `useLoginController.js` (`signInWithGoogle`), the return in `useGoogleSignInController.js`; profile card in `useSignInWaysController.js`. Native has no Google yet.
+- Drawer opening/closing → `NavDrawer.jsx` (`asideRef` effect, backdrop) + `useNavController.js` (`toggleDrawer`, `closeDrawer`); the ☰ / logo in the toggle → `NavDrawer.jsx` toggle button + nav.css `.xeplr-nav-drawer-burger`.
 - Drawer sections / folding / bottom slot → `navGroups.js` (model) + `NavDrawer.jsx` → `renderSection()`; docking → NavDrawer's `--xeplr-nav-offset` effect + `nav.css` (grouped drawer section).
 - Drawer item filtering, labels, order → `menuLabels.js` → `labelMenuItems()`; built-in settings items → `useNavController.js` → `BUILTIN_SETTINGS_ITEMS`.
 - Access matrix states → `accessStates.js` + `useAccessMatrixController.js`.
 - What a company's admin may change on the Admin pages (locks, tabs) → `adminReach.js` (pure; must match `@xeplr/auth` `adminRouter.js` `reachOf`); controllers expose `adminPages`, `cellLock`, `roleLock`, `addRoleLock`, `sharedNote`.
 - Company/workspace picker logic → `scopeChoice.js`; storage/owner rules → `activeScope.js`.
-- Theme colours → `designs/theme.css` + `ThemeContext.jsx`.
+- Theme colours / a new theme → `designs/theme.css` + `ThemeContext.jsx` `BUILT_IN_THEMES` + `THEME_LABELS` (`test/themes.test.js` checks every variable and contrast); the menu's Theme row → `useNavController.js` `themeChoice` + `designs/ThemePicker.jsx` + nav.css `.xeplr-nav-theme-*`.
 
 ## Rules and traps
 - Drawer items whose key is not in `access.menus` are dropped silently — menu names must match the auth `menus` rows exactly.
-- Flat drawer (no `drawerGroups`) must stay byte-for-byte today's behaviour: closed rail, overlay, no `--xeplr-nav-offset`, nothing remembered but width.
+- Flat drawer (no `drawerGroups`): closed rail, overlay, no `--xeplr-nav-offset`, nothing remembered but width; open, a `pointerdown` outside the aside closes it (NavDrawer `asideRef` effect — not docked, not on a phone, where the backdrop does it; `.xeplr-nav-floating` counts as inside).
+- The collapsed rail's toggle shows ☰ (`.xeplr-nav-drawer-burger`), the logo hidden above 640px (nav.css); a phone bar shows both. `NavPage` defaults `logo` to `XEPLR_MARK` (`src/designs/xeplr-mark.png`, via `new URL(…, import.meta.url)`).
   Every grouped-only behaviour hangs off `drawerGroups` (controller `grouped`, NavDrawer `docked`, `section.declared`).
 - Access is REPLACED on every `getMe()`, never merged; on a network error it is kept and a snackbar shown.
 - A network failure during refresh throws, it does not sign out; only a refused/missing refresh token does.
@@ -82,6 +84,6 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - `npm test` = `node --test test/*.test.js`. No env needed: HTTP tests start local `node:http` servers standing in for
   `@xeplr/auth` (`renewSession`, `authFetchBody`, `authFetchFile`, `authEventStream`, `signInSteps`, `signupApi`,
   `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`, `googleSignIn`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
-  `push`, `pushFlow` (stand-in browser), `nativeSession`.
-- `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (run
+  `push`, `pushFlow` (stand-in browser), `nativeSession`, `themes` (every theme has every variable; text contrast ≥ 4.5).
+- `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (phones, and desktop: ☰, click-outside closes, `?nologo` → the xeplr mark, Theme: pick Sand, survives reload) (run
   `npx playwright install chromium-headless-shell` once). Not part of `npm test`.

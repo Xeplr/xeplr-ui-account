@@ -25,7 +25,7 @@ function Layout() {
   const drawerItems = PAGES.map((name) => ({ name, icon, path: '/' + name.toLowerCase(), clickHandler: () => navigate('/' + name.toLowerCase()) }))
   return (
     <div className="dev-app">
-      <NavPage logo="/logo.svg" drawerItems={drawerItems} notifications={{ count: 3 }} />
+      <NavPage logo={new URLSearchParams(window.location.search).has('nologo') ? undefined : '/logo.svg'} drawerItems={drawerItems} notifications={{ count: 3 }} />
       <main className="dev-main"><Outlet /></main>
     </div>
   )
