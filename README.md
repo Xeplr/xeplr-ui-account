@@ -61,7 +61,7 @@ Link to auth pages with `authPath(key)` rather than a literal URL: `<Link to={au
 
 ### Rules
 
-- **`<ThemeProvider>` is required.** `theme.css` defines every `--xeplr-*` variable only inside the `.xeplr-theme-dark`, `-light`, `-medium` and `-bright` classes — there is no `:root` fallback. Without a theme class above them, every screen renders unstyled and nothing reports an error. `ThemeProvider` renders that class on a wrapper `<div>` (you may instead put the class on a container yourself).
+- **`<ThemeProvider>` is required.** `theme.css` defines every `--xeplr-*` variable only inside the `.xeplr-theme-<name>` classes (dark, medium, forest, ocean, light, bright, sand, slate) — there is no `:root` fallback. Without a theme class above them, every screen renders unstyled and nothing reports an error. `ThemeProvider` renders that class on a wrapper `<div>` (you may instead put the class on a container yourself).
 - **Set the page background on a container inside the theme wrapper, not on `body`.** `body` is outside the wrapper `<div>`, so `var(--xeplr-bg-primary)` there resolves to nothing.
 - **Reserve room for the rail.** The drawer is `position: fixed` at the top-left, full height, `z-index: 500`, 48px wide when collapsed (compact, like VS Code's activity bar). It never pushes content, so the app must leave that space (e.g. `padding-left: 48px`). Expanded, it overlays the page — except the [grouped drawer](#grouped-drawer), which docks beside it and publishes its width as `--xeplr-nav-offset`. A full-screen modal must stack above 500 or the rail shows through it.
 - **The rail only renders when the person may see at least one drawer item.** If none of `drawerItems` survives the access filter, `NavPage` renders the top bar instead (in normal flow, not fixed). If that can happen in your app, decide the padding with `labelMenuItems(drawerItems, access).length > 0`.
@@ -70,12 +70,17 @@ Link to auth pages with `authPath(key)` rather than a literal URL: `<Link to={au
 
 | export | what it is |
 |---|---|
-| `ThemeProvider` | props `theme` (initial, default `'dark'`), `persist` (default `true`). With `persist`, the last choice saved in `localStorage` (`xeplr-theme`) wins over `theme`. |
+| `ThemeProvider` | props `theme` (initial, default `'dark'`), `persist` (default `true`), `themes` (what the settings menu offers, default `BUILT_IN_THEMES`). With `persist`, the last choice saved in `localStorage` (`xeplr-theme`) wins over `theme`. |
 | `useTheme()` | `{ theme, setTheme, themes, className }`, or `null` outside a provider |
 | `useThemeStrict()` | the same, throws outside a provider |
-| `BUILT_IN_THEMES`, `DEFAULT_THEME` | `['dark', 'light', 'medium', 'bright']`, `'dark'` |
+| `BUILT_IN_THEMES`, `DEFAULT_THEME` | `['dark', 'medium', 'forest', 'ocean', 'light', 'bright', 'sand', 'slate']`, `'dark'` |
+| `THEME_LABELS`, `themeLabel(name)` | what the menu calls each theme; a custom one shows its name, capitalised |
 
-A custom theme is a class with the same variables — `.xeplr-theme-corporate { --xeplr-bg-primary: …; … }` — used as `<ThemeProvider theme="corporate">`.
+**Each person picks their own.** `NavPage`'s settings menu (the gear) shows a **Theme** row: one swatch per theme, painted in that theme's own colours. Picking one repaints the app at once, keeps the menu open so themes can be compared, and is remembered on that browser (`localStorage` `xeplr-theme`). Nothing is stored on the server. No `ThemeProvider` above the nav, or only one theme in `themes`, means no Theme row.
+
+Four dark themes (Dark, Medium, Forest, Ocean) and four light (Light, Bright, Sand, Slate). Every one sets `color-scheme`, so scrollbars and native date pickers follow it. `test/themes.test.js` checks that each defines every variable Dark does and that its text is readable (WCAG AA 4.5:1: body, secondary and muted text on the backgrounds, button text on the accent, the status colours), computed from `theme.css` itself.
+
+A custom theme is a class with the same variables — `.xeplr-theme-corporate { --xeplr-bg-primary: …; … }` — used as `<ThemeProvider theme="corporate">`; add its name to `themes` to offer it in the menu: `<ThemeProvider themes={[...BUILT_IN_THEMES, 'corporate']}>`.
 
 ## Auth routes
 
@@ -684,7 +689,7 @@ src/
   adminUrlState.js         ─ the admin pages' URL keys (tab, item, view, uncat) and checks on values read back
   AccessContext.jsx        ─ AccessProvider, useAccess, useAccessStrict
   ProtectedRoute.jsx, AccessGuard.jsx
-  ThemeContext.jsx         ─ ThemeProvider, useTheme
+  ThemeContext.jsx         ─ ThemeProvider, useTheme, BUILT_IN_THEMES, themeLabel
   use*Controller.js        ─ one controller per screen, and useNavController
   validateDesign.js        ─ useDesignValidator and the *_RULES
   pages.jsx                ─ controller + design, per screen; NavPage
