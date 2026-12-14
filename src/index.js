@@ -60,7 +60,8 @@ export { ProtectedRoute } from './ProtectedRoute.jsx';
 export { AccessGuard } from './AccessGuard.jsx';
 
 // Admin API (model layer for RBAC management)
-export { getUsers, activateUser, resetUserTwoFactor, getRoles, getAccessItems, toggleUserRole, toggleAccessRole, toggleModuleRole, listMenuItems, saveMenuItems, addMenuItem, removeMenuItem } from './adminApi.js';
+export { getUsers, activateUser, resetUserTwoFactor, getRoles, getAccessItems, toggleUserRole, toggleAccessRole, toggleModuleRole, listMenuItems, saveMenuItems, addMenuItem, removeMenuItem, addMember, getMemberships, removeMembership } from './adminApi.js';
+export { memberBody, memberFormProblem, memberErrorWords, memberAddedWords, membershipRows } from './membersModel.js';
 export { labelMenuItems } from './menuLabels.js';
 export { layoutDrawer, filterDrawerItems, isSectionOpen, toggleSection, readSectionsOpen, writeSectionsOpen, initialDrawerOpen, writeDrawerOpen, GROUPS_OPEN_KEY, DRAWER_OPEN_KEY } from './navGroups.js';
 export { getMasterItems, saveMasterItem, deleteMasterItem, MASTER_TYPES } from './masterApi.js';

@@ -684,3 +684,119 @@
 /* On its own line under the name: beside it, it widened every column and cut the last one off. */
 .xeplr-admin-role-locked::after { content: 'shared'; display: block; margin-top: 2px; font-weight: 400; font-size: 0.8em; letter-spacing: 0.02em; }
 .xeplr-admin-note { margin: 0 0 12px; font-size: 13px; color: var(--xeplr-text-muted); }
+
+/* ── User Roles: add a person, where they work ───────────────────────── */
+
+.xeplr-admin-alert-success {
+  background: var(--xeplr-success-bg);
+  color: var(--xeplr-success);
+  border: 1px solid var(--xeplr-success-border);
+}
+
+.xeplr-admin-members {
+  margin: 12px 0 16px;
+  border: 1px solid var(--xeplr-input-border);
+  border-radius: 6px;
+  background: var(--xeplr-bg-secondary);
+}
+
+.xeplr-admin-members-summary {
+  padding: 10px 14px;
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--xeplr-text-primary);
+}
+
+.xeplr-admin-members-form {
+  padding: 4px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.xeplr-admin-members-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.xeplr-admin-members-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 240px;
+  font-size: 13px;
+  color: var(--xeplr-text-secondary);
+}
+
+.xeplr-admin-members-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.xeplr-admin-members-picks legend {
+  width: 100%;
+  margin-bottom: 4px;
+  font-size: 13px;
+  color: var(--xeplr-text-secondary);
+}
+
+.xeplr-admin-members-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--xeplr-text-primary);
+}
+
+.xeplr-admin-members-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.xeplr-admin-members-hint {
+  font-size: 12px;
+  color: var(--xeplr-text-muted);
+}
+
+.xeplr-admin-places-row td {
+  background: var(--xeplr-bg-secondary);
+  text-align: left;
+}
+
+.xeplr-admin-places {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.xeplr-admin-place {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.xeplr-admin-place-name { font-weight: 600; min-width: 140px; }
+.xeplr-admin-place-roles { flex: 1; color: var(--xeplr-text-secondary); font-size: 13px; }
+
+/* A phone: inputs that do not zoom, buttons a thumb can hit. */
+@media (max-width: 640px) {
+  .xeplr-admin-members .xeplr-admin-search { font-size: 16px; min-height: 44px; min-width: 0; }
+  .xeplr-admin-members .xeplr-admin-btn-primary,
+  .xeplr-admin-places .xeplr-admin-btn-secondary { min-height: 44px; }
+  .xeplr-admin-members-pick { min-height: 44px; }
+  .xeplr-admin-user-pending .xeplr-admin-btn-link { min-height: 44px; }
+  .xeplr-admin-members-pick input { width: 20px; height: 20px; }
+  .xeplr-admin-place { align-items: flex-start; flex-direction: column; }
+  .xeplr-admin-places-row td { position: sticky; left: 0; }
+}

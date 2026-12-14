@@ -92,3 +92,22 @@ export function addMenuItem(item) {
 export function removeMenuItem(name) {
   return authFetch('/auth/api/admin/menu-items/remove', { method: 'POST', body: JSON.stringify({ name }) });
 }
+
+// ── People in a company (@xeplr/auth 1.13 /admin/members) ───────────────
+// Roles by name. See membersModel.js for the body and the words shown.
+
+/** Add someone by email — invited when they have no account. → { user, invited, resent, memberships } */
+export function addMember(body) {
+  return authFetch('/auth/api/admin/members', { method: 'POST', body: JSON.stringify(body) });
+}
+
+/** Where they belong in this company. → { userId, memberships: [{ level, value, role }] } */
+export function getMemberships(userId) {
+  return authFetch('/auth/api/admin/members/' + encodeURIComponent(userId));
+}
+
+/** Out of one workspace (mtId2), or — none named — out of the company and every workspace in it. */
+export function removeMembership(userId, mtId2) {
+  var q = mtId2 ? '?mtId2=' + encodeURIComponent(mtId2) : '';
+  return authFetch('/auth/api/admin/members/' + encodeURIComponent(userId) + q, { method: 'DELETE' });
+}
