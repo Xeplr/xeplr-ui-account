@@ -34,7 +34,7 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
   - Back from Google (`/auth/google`): `useGoogleSignInController` (wraps the login controller; sends code+state once via module `_sent`) → `GoogleSignInSample` → `GOOGLE_SIGN_IN_RULES` → `GoogleSignInPage`
   - Register / Forgot / Reset / Activate / Resend / Accept invite: `use<Name>Controller` → `<Name>Sample.jsx` → `<NAME>_RULES` → `<Name>Page`; `NotActivatedPage` has no controller
   - Account: `useChangePasswordController`, `useProfileController`, `useSignInSecurityController` (2FA, QR), `useSignInWaysController` (password set?, Google linked, first password, unlink) → `ChangePasswordSample`, `ProfileSample`, `SignInSecuritySample`, `SignInWaysSample` → `ProfilePage` also embeds ways (`SignInWaysPage`) + security
-  - Admin: `useUserRolesController` → `UserRolesMatrixSample`; `useAccessMatrixController` (biggest) → `AccessMatrixSample`; `useMasterSettingsController` → `MasterSettingsSample`; tabs in `AdminTabs.jsx`
+  - Admin: `useUserRolesController` (+ people: `membersModel.js`, `adminApi.js` addMember/getMemberships/removeMembership) → `UserRolesMatrixSample` (`AddPerson`, `Places`); `useAccessMatrixController` (biggest) → `AccessMatrixSample`; `useMasterSettingsController` → `MasterSettingsSample`; tabs in `AdminTabs.jsx`
   - Nav: `useNavController` (drawer items via `labelMenuItems`, `drawerGroups` + fold state, drawer width, notifications) → `NavTopSample` | `NavDrawer` (+ `NavFloatingSettings`, `AccountMenu`, `ThemePicker` (from the controller's `themeChoice`), `NotificationsBell`, `PushToggle`) → `NAV_RULES` → `NavPage` (memo)
   - Push: `usePushController` → `PushToggle`; worker `sw/xeplr-push-sw.js`, served at root by `vite.js` → `xeplrPushWorker()`.
 - `src/native/` (`@xeplr/ui-account/native` via `native/index.js`): `storage.js` (`hydrateStorage` puts AsyncStorage behind
@@ -83,7 +83,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 ## Test
 - `npm test` = `node --test test/*.test.js`. No env needed: HTTP tests start local `node:http` servers standing in for
   `@xeplr/auth` (`renewSession`, `authFetchBody`, `authFetchFile`, `authEventStream`, `signInSteps`, `signupApi`,
-  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`, `googleSignIn`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
+  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`, `googleSignIn`, `members`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
   `push`, `pushFlow` (stand-in browser), `nativeSession`, `themes` (every theme has every variable; text contrast ≥ 4.5).
 - `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (phones, and desktop: ☰, click-outside closes, `?nologo` → the xeplr mark, Theme: pick Sand, survives reload) (run
   `npx playwright install chromium-headless-shell` once). Not part of `npm test`.
