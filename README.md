@@ -306,6 +306,7 @@ Exactly one of two things renders: with at least one visible drawer item, the **
 | `expandedLogo` | drawer | image URL shown when expanded |
 | `drawerPromo` | drawer | node shown under the links when expanded |
 | `floatingSettings` | drawer | `true` moves the bell and settings out of the rail footer to the page's top-right corner |
+| `homePath`, `onHome` | top bar | the logo becomes a link to the app's Home — the way back when the app has no side rail (no `drawerItems`). `href` is `homePath` (⌘/ctrl-click opens a tab); a plain click calls `onHome()` (e.g. `() => navigate('/home')`) |
 | `navMiddle` | top bar | node for the middle column (e.g. a company picker) |
 | `design` | top bar | your own top bar component (default `NavTopSample`) |
 

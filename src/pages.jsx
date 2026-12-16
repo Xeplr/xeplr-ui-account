@@ -181,6 +181,11 @@ export function MasterSettingsPage({ design, ...props }) {
 // See useNavController.js for the drawerItems/settingsOverrides/notifications
 // props this accepts.
 //
+// `homePath` / `onHome` (optional): the top bar's logo becomes a link to the
+// app's Home — the way back when the app has no side rail (no drawerItems).
+// `onHome()` is a plain click's navigation (the app's router); the link's
+// href is `homePath`, so ⌘/ctrl-click still opens a tab.
+//
 // `floatingSettings` (optional, default false): when true AND a drawer is in
 // use, the drawer's own bottom-pinned bell/settings are suppressed and
 // replaced by NavFloatingSettings — the same two controls floating in the
@@ -191,7 +196,7 @@ export function MasterSettingsPage({ design, ...props }) {
 // left with an empty corner (and people learn the mark).
 export var XEPLR_MARK = new URL('./designs/xeplr-mark.png', import.meta.url).href;
 
-function NavPageImpl({ design, logo: givenLogo, expandedLogo, navMiddle, drawerPromo, floatingSettings, ...props }) {
+function NavPageImpl({ design, logo: givenLogo, expandedLogo, navMiddle, drawerPromo, floatingSettings, homePath, onHome, ...props }) {
   var logo = givenLogo || XEPLR_MARK;
   var controller = useNavController(props);
   var ref = useDesignValidator('NavPage', NAV_RULES);
@@ -213,6 +218,8 @@ function NavPageImpl({ design, logo: givenLogo, expandedLogo, navMiddle, drawerP
           {...controller}
           logo={logo}
           navMiddle={navMiddle}
+          homePath={homePath}
+          onHome={onHome}
         />
       )}
       {floating && <NavFloatingSettings {...controller} />}
