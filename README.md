@@ -484,6 +484,9 @@ const { server, signedIn, user, access } = useSession()
   is split by company (`registerMTs` first, as on the web): each level's list,
   the last choice already chosen, a list of one chosen for them, adding a new
   one. A different person signing in on the same phone chooses again.
+  `goOnWhenOne`: someone with only one of each to choose never sees it, and
+  `onChosen` runs at once. Leave it off when they came back to switch
+  (`goOnWhenOne={!router.canGoBack()}`).
 
 `@xeplr/cli` writes a phone app built on this into every new app (`mobile/`).
 
