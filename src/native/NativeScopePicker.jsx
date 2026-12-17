@@ -3,14 +3,23 @@
 // the same picking as the website's page: each level's list, the last choice
 // already chosen, a list of one chosen for the person, "Add" for a new one.
 //
-//   <NativeScopePicker levels={tenancy.levels} onChosen={() => router.replace('/')} />
+//   <NativeScopePicker levels={tenancy.levels} onChosen={() => router.replace('/')} goOnWhenOne={!router.canGoBack()} />
+//
+// goOnWhenOne: someone with only one of each to choose never sees it — theirs
+// is chosen and onChosen runs at once. Leave it off when they came to switch.
+import { useEffect } from 'react'
 import { Pressable, ScrollView, Text, TextInput, View } from 'react-native'
 import { Btn, Field, useNativeTheme } from '@xeplr/ui-factory/native'
 import { useScopeChoice } from '../useScopeChoice.js'
 
-export function NativeScopePicker({ levels, onChosen, title = 'Where are you working?', lead = 'Everything you see and save next belongs to this choice.' }) {
+export function NativeScopePicker({ levels, onChosen, goOnWhenOne = false, title = 'Where are you working?', lead = 'Everything you see and save next belongs to this choice.' }) {
   const t = useNativeTheme()
   const choice = useScopeChoice({ levels })
+  const only = goOnWhenOne && choice.levels.every((l) => l.items && l.items.length === 1 && l.value)
+  useEffect(() => {
+    if (choice.complete && only && choice.finish() && onChosen) onChosen()
+  }, [choice.complete, only]) // eslint-disable-line react-hooks/exhaustive-deps
+  if (choice.complete && only) return null
   const box = { borderWidth: 1, borderColor: t.border, backgroundColor: t.field, color: t.ink, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, fontSize: 16, flex: 1 }
   return (
     <ScrollView style={{ backgroundColor: t.plane }} contentContainerStyle={{ padding: 16, paddingBottom: 48 }} keyboardShouldPersistTaps="handled">
