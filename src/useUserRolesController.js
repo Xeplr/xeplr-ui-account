@@ -12,10 +12,12 @@ var EMPTY_MEMBER = { email: '', name: '', roles: [], places: [] };
  *                              person can be added to — or
  * @param props.loadWorkspaces  async () => [{ id, name }], as the Access Matrix takes
  * @param props.workspaceLabel  what one is called ('Plant'); default 'Workspace'
+ * @param props.companyLabel    what the whole is called ('Company'); default 'Client'
  */
 export function useUserRolesController(props) {
   props = props || {};
   var workspaceLabel = props.workspaceLabel || 'Workspace';
+  var companyLabel = props.companyLabel || 'Client';
   // A company's admin works in their company only (adminReach.js): what they
   // cannot change is shown locked, with the reason, not left to fail.
   var superAdmin = isSuperAdminOf(useAccess());
@@ -78,24 +80,24 @@ export function useUserRolesController(props) {
       setUsers(await getUsers());
       if (result && result.user && result.memberships) {
         var uid = result.user.id;
-        setPlaces(function(prev) { var next = { ...prev }; next[uid] = membershipRows(result.memberships, workspaces); return next; });
+        setPlaces(function(prev) { var next = { ...prev }; next[uid] = membershipRows(result.memberships, workspaces, companyLabel); return next; });
       }
     } catch (err) {
-      setMemberError(memberErrorWords(err, workspaceLabel));
+      setMemberError(memberErrorWords(err, workspaceLabel, companyLabel));
     } finally {
       setAddingMember(false);
     }
-  }, [member, workspaces, workspaceLabel]);
+  }, [member, workspaces, workspaceLabel, companyLabel]);
 
   var loadPlaces = useCallback(async function(userId) {
     setPlaces(function(prev) { var next = { ...prev }; next[userId] = 'loading'; return next; });
     try {
       var data = await getMemberships(userId);
-      setPlaces(function(prev) { var next = { ...prev }; next[userId] = membershipRows(data && data.memberships, workspaces); return next; });
+      setPlaces(function(prev) { var next = { ...prev }; next[userId] = membershipRows(data && data.memberships, workspaces, companyLabel); return next; });
     } catch (err) {
-      setPlaces(function(prev) { var next = { ...prev }; next[userId] = { error: memberErrorWords(err, workspaceLabel) }; return next; });
+      setPlaces(function(prev) { var next = { ...prev }; next[userId] = { error: memberErrorWords(err, workspaceLabel, companyLabel) }; return next; });
     }
-  }, [workspaces, workspaceLabel]);
+  }, [workspaces, workspaceLabel, companyLabel]);
 
   // "Where they work": opens (and reads) one person's places; again, closes.
   var togglePlaces = useCallback(function(userId) {
@@ -118,11 +120,11 @@ export function useUserRolesController(props) {
         await loadPlaces(userId);
       }
     } catch (err) {
-      setMemberError(memberErrorWords(err, workspaceLabel));
+      setMemberError(memberErrorWords(err, workspaceLabel, companyLabel));
     } finally {
       setSaving(function(prev) { var next = { ...prev }; delete next[key]; return next; });
     }
-  }, [loadPlaces, workspaceLabel]);
+  }, [loadPlaces, workspaceLabel, companyLabel]);
 
   async function loadData() {
     setLoading(true);
@@ -255,6 +257,7 @@ export function useUserRolesController(props) {
     // People in the company.
     workspaces,
     workspaceLabel,
+    companyLabel,
     member,
     setMemberField,
     toggleMemberPick,
