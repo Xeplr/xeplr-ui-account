@@ -38,6 +38,10 @@ test('each refusal in plain words', () => {
   assert.equal(memberErrorWords(e({ code: 'ROLE_NOT_FOUND', status: 404, message: 'No role "Boss"' })), 'No role "Boss".');
   assert.match(memberErrorWords(e({ code: 'SYSTEM_SCOPE', status: 403, message: 'A system role' })), /^You cannot do that here: A system role/);
   assert.equal(memberErrorWords(e({ status: 400, message: 'A valid email is required' })), 'A valid email is required');
+  // The whole is named as the app calls it (companyLabel), "client" when it says nothing.
+  assert.match(memberErrorWords(e({ code: 'NO_COMPANY', status: 400 }), 'Workspace', 'Company'), /Choose a company first/);
+  assert.match(memberErrorWords(e({ code: 'USER_NOT_FOUND', status: 404 }), 'Workspace', 'Company'), /not in this company/);
+  assert.match(memberErrorWords(e({ code: 'WORKSPACE_UNCHECKED', status: 403 }), 'Workspace', 'Company'), /which company a workspace belongs to/);
   assert.equal(memberErrorWords(null), 'Something went wrong.');
   assert.match(memberErrorWords(e({ code: 'WORKSPACE_UNCHECKED' })), /to a workspace/);
 });
@@ -66,6 +70,7 @@ test('places: the client first, one row per place with its roles, named from the
     ['mtId3:l1', 'l1', ['User'], null]
   ]);
   assert.deepEqual(membershipRows(null), []);
+  assert.equal(membershipRows([{ level: 'company', value: 'c1', role: null }], [], 'Company')[0].label, 'The whole company', 'named as the app calls it');
 });
 
 let server, seen = [], answer = null;

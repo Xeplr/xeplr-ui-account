@@ -38,13 +38,14 @@ export function memberFormProblem(form) {
 }
 
 /** A refusal from the members routes, in plain words. */
-export function memberErrorWords(err, workspaceLabel) {
+export function memberErrorWords(err, workspaceLabel, companyLabel) {
   var place = String(workspaceLabel || 'workspace').toLowerCase();
+  var whole = String(companyLabel || 'client').toLowerCase();
   var code = err && err.code;
-  if (code === 'WORKSPACE_UNCHECKED') return 'Only the Super Admin can add people to a ' + place + ' in this app: it cannot yet check which client a ' + place + ' belongs to.';
+  if (code === 'WORKSPACE_UNCHECKED') return 'Only the Super Admin can add people to a ' + place + ' in this app: it cannot yet check which ' + whole + ' a ' + place + ' belongs to.';
   if (code === 'DEACTIVATED') return 'This person\'s account is switched off. It has to be switched back on before they can be added.';
-  if (code === 'NO_COMPANY') return 'Choose a client first, then add people to it.';
-  if (code === 'USER_NOT_FOUND') return 'This person is not in this client.';
+  if (code === 'NO_COMPANY') return 'Choose a ' + whole + ' first, then add people to it.';
+  if (code === 'USER_NOT_FOUND') return 'This person is not in this ' + whole + '.';
   if (code === 'ROLE_NOT_FOUND') return (err.message || 'That role does not exist') + '.';
   if (err && err.status === 503) return 'The invitation could not be sent: email is not set up yet. Set up the mail server (App Settings), then try again.';
   if (err && err.status === 403) return 'You cannot do that here: ' + (err.message || 'not allowed') + '.';
@@ -72,7 +73,7 @@ export function membershipRows(memberships, workspaces, companyLabel) {
     var company = m.level === 'company';
     var key = company ? 'company' : m.level + ':' + m.value;
     if (!byPlace[key]) {
-      byPlace[key] = { key: key, label: company ? (companyLabel || 'The whole client') : (nameOf[m.value] || m.value), roles: [], mtId2: company ? null : (m.level === 'mtId2' ? m.value : null), level: m.level, value: m.value };
+      byPlace[key] = { key: key, label: company ? ('The whole ' + String(companyLabel || 'client').toLowerCase()) : (nameOf[m.value] || m.value), roles: [], mtId2: company ? null : (m.level === 'mtId2' ? m.value : null), level: m.level, value: m.value };
       order.push(key);
     }
     if (m.role && byPlace[key].roles.indexOf(m.role) === -1) byPlace[key].roles.push(m.role);

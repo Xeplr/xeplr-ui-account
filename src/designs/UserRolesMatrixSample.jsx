@@ -7,7 +7,7 @@ var TWO_STEP_LABEL = { authenticator: 'Two-step: app', email: 'Two-step: email',
 export default function UserRolesMatrixSample({
   users, roles, search, setSearch, loading, error, saving, handleToggle, handleActivate, handleResetTwoFactor, isAssigned, reload,
   newRoleName, setNewRoleName, creatingRole, createRole, adminPages, cellLock, addRoleLock,
-  workspaces, workspaceLabel, member, setMemberField, toggleMemberPick, submitMember, addingMember, memberError, memberNotice,
+  workspaces, workspaceLabel, companyLabel, member, setMemberField, toggleMemberPick, submitMember, addingMember, memberError, memberNotice,
   placesOpenFor, togglePlaces, places, removePlace
 }) {
   var canAdd = !!(member && setMemberField && submitMember);
@@ -47,7 +47,7 @@ export default function UserRolesMatrixSample({
       </form>
 
       {canAdd && (
-        <AddPerson roles={roles} workspaces={workspaces || []} workspaceLabel={workspaceLabel || 'Workspace'}
+        <AddPerson roles={roles} workspaces={workspaces || []} workspaceLabel={workspaceLabel || 'Workspace'} companyLabel={companyLabel || 'Client'}
           member={member} setMemberField={setMemberField} toggleMemberPick={toggleMemberPick}
           submitMember={submitMember} addingMember={addingMember} memberError={memberError} memberNotice={memberNotice} />
       )}
@@ -140,7 +140,7 @@ export default function UserRolesMatrixSample({
                     open ? (
                       <tr key={user.id + ':places'} className="xeplr-admin-places-row">
                         <td colSpan={roles.length + 1}>
-                          <Places user={user} rows={places && places[user.id]} workspaceLabel={workspaceLabel || 'Workspace'}
+                          <Places user={user} rows={places && places[user.id]} workspaceLabel={workspaceLabel || 'Workspace'} companyLabel={companyLabel || 'Client'}
                             saving={saving} removePlace={removePlace} />
                         </td>
                       </tr>
@@ -158,8 +158,9 @@ export default function UserRolesMatrixSample({
 
 // ADD A PERSON — by email: invited when they have no account yet. The roles
 // ticked are held in the whole client, or in each {workspace} ticked.
-function AddPerson({ roles, workspaces, workspaceLabel, member, setMemberField, toggleMemberPick, submitMember, addingMember, memberError, memberNotice }) {
+function AddPerson({ roles, workspaces, workspaceLabel, companyLabel, member, setMemberField, toggleMemberPick, submitMember, addingMember, memberError, memberNotice }) {
   var noun = workspaceLabel.toLowerCase();
+  var whole = companyLabel.toLowerCase();
   return (
     <details className="xeplr-admin-members">
       <summary className="xeplr-admin-members-summary">Add a person</summary>
@@ -180,7 +181,7 @@ function AddPerson({ roles, workspaces, workspaceLabel, member, setMemberField, 
 
         {workspaces.length > 0 && (
           <fieldset className="xeplr-admin-members-picks">
-            <legend>Where — none ticked: the whole client</legend>
+            <legend>Where — none ticked: the whole {whole}</legend>
             {workspaces.map(function(w) {
               return (
                 <label key={w.id} className="xeplr-admin-members-pick">
@@ -194,7 +195,7 @@ function AddPerson({ roles, workspaces, workspaceLabel, member, setMemberField, 
         )}
 
         <fieldset className="xeplr-admin-members-picks">
-          <legend>{member.places.length ? 'Roles in each ' + noun + ' ticked' : 'Roles in the client'}</legend>
+          <legend>{member.places.length ? 'Roles in each ' + noun + ' ticked' : 'Roles in the ' + whole}</legend>
           {roles.map(function(r) {
             return (
               <label key={r.id} className="xeplr-admin-members-pick">
@@ -221,10 +222,11 @@ function AddPerson({ roles, workspaces, workspaceLabel, member, setMemberField, 
 }
 
 // WHERE THEY WORK — each place, the roles held there, and Remove.
-function Places({ user, rows, workspaceLabel, saving, removePlace }) {
+function Places({ user, rows, workspaceLabel, companyLabel, saving, removePlace }) {
+  var whole = companyLabel.toLowerCase();
   if (!rows || rows === 'loading') return <div className="xeplr-admin-loading">Loading…</div>;
   if (rows.error) return <div className="xeplr-admin-alert xeplr-admin-alert-error">{rows.error}</div>;
-  if (!rows.length) return <div className="xeplr-admin-empty">Not a member anywhere in this client.</div>;
+  if (!rows.length) return <div className="xeplr-admin-empty">Not a member anywhere in this {whole}.</div>;
   var who = user.name || user.email;
   return (
     <ul className="xeplr-admin-places">
@@ -234,17 +236,17 @@ function Places({ user, rows, workspaceLabel, saving, removePlace }) {
         var removable = removePlace && (company || row.mtId2);
         return (
           <li key={row.key} className="xeplr-admin-place">
-            <span className="xeplr-admin-place-name">{company ? 'The whole client' : row.label}</span>
+            <span className="xeplr-admin-place-name">{company ? 'The whole ' + whole : row.label}</span>
             <span className="xeplr-admin-place-roles">{row.roles.length ? row.roles.join(', ') : 'Member, no role here'}</span>
             {removable && (
               <button type="button" className="xeplr-admin-btn-secondary" disabled={busy}
                 onClick={function() {
                   var ask = company
-                    ? 'Take ' + who + ' out of this client? They lose every role here and every ' + workspaceLabel.toLowerCase() + ' of it.'
+                    ? 'Take ' + who + ' out of this ' + whole + '? They lose every role here and every ' + workspaceLabel.toLowerCase() + ' of it.'
                     : 'Take ' + who + ' out of ' + row.label + '?';
                   if (window.confirm(ask)) removePlace(user.id, row);
                 }}>
-                {busy ? 'Removing…' : company ? 'Remove from client' : 'Remove'}
+                {busy ? 'Removing…' : company ? 'Remove from ' + whole : 'Remove'}
               </button>
             )}
           </li>
