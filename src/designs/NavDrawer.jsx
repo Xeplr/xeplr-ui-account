@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import AccountMenu from './AccountMenu.jsx';
 import { layoutDrawer, filterDrawerItems, isSectionOpen, sectionHoldsCurrent } from '../navGroups.js';
 import NotificationsBell from './NotificationsBell.jsx';
+import TasksButton from './TasksButton.jsx';
 
 // The ENTIRE nav when drawerItems is non-empty — NavPage renders this instead
 // of (never alongside) the top bar, see pages.jsx. A pure overlay: `position:
@@ -27,7 +28,7 @@ function isPhone() {
 
 function NavDrawer({
   drawerOpen, toggleDrawer, closeDrawer, drawerItems, expandedLogo, logo, drawerPromo,
-  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice,
+  user, accountItems, notifications, tasks, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice,
   hideFooterIcons, drawerGroups, drawerSectionsOpen, toggleDrawerSection,
   drawerWidth, drawerResizing, startDrawerResize, resetDrawerWidth, nudgeDrawerWidth, drawerWidthBounds
 }) {
@@ -263,6 +264,7 @@ function NavDrawer({
 
       {!hideFooterIcons && (
         <div className="xeplr-nav-drawer-footer">
+          <TasksButton tasks={tasks} label={drawerOpen ? 'Tasks' : undefined} />
           <NotificationsBell notifications={notifications} label={drawerOpen ? 'Notifications' : undefined} />
           <AccountMenu
             placement="top" triggerLabel={drawerOpen ? 'Settings' : undefined}

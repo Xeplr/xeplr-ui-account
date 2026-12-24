@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import AccountMenu from './AccountMenu.jsx';
 import NotificationsBell from './NotificationsBell.jsx';
+import TasksButton from './TasksButton.jsx';
 import './nav.css';
 
 // A minimal top-right overlay — just the notifications bell + account/settings
@@ -8,10 +9,11 @@ import './nav.css';
 // `floatingSettings` prop, for layouts (e.g. an icon drawer) that want these
 // two floating over the page instead of pinned to the drawer's own footer.
 function NavFloatingSettings({
-  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
+  user, accountItems, notifications, tasks, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
 }) {
   return (
     <div className="xeplr-nav-floating">
+      <TasksButton tasks={tasks} />
       <NotificationsBell notifications={notifications} />
       <AccountMenu
         user={user} accountItems={accountItems}
