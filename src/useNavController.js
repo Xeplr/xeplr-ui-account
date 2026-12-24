@@ -102,6 +102,7 @@ function readStoredDrawerWidth() {
  *   `prompt`: true, or { title?, text?, againDays? } — also ASK, once, on a device
  *   that can be switched on and is not: a card at the foot of the page with
  *   Turn on / Not now (pushPrompt.js, designs/PushPrompt.jsx).
+ * @param {{count?:number, urgent?:boolean, onClick?:Function}} [props.tasks] — what waits for this person to do (the Tasks button beside the bell; red when one is urgent)
  * @param {{count?:number, onClick?:Function}} [props.notifications] — the app's feed
  *   config. Only takes effect if the user's role grants the "Notifications" menu
  *   (seeded basic-tier, visible to everyone by default) — otherwise the bell is
@@ -253,6 +254,8 @@ export function useNavController(props) {
     user: accessCtx.user,
     accountItems: accountItems,
     notifications: notificationsAllowed ? (props.notifications || null) : null,
+    // What waits for this person to do (TasksButton, beside the bell): the app's own count.
+    tasks: props.tasks || null,
     logout: accessCtx.logout,
     push: props.push && props.push.apiBase ? props.push : null,
     themeChoice: themeChoice,

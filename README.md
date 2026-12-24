@@ -301,6 +301,7 @@ Exactly one of two things renders: with at least one visible drawer item, the **
 | `drawerGroups` | drawer | `[{ key, label?, icon?, collapsible?, defaultOpen? }]` — turns on the **grouped drawer** (see [Grouped drawer](#grouped-drawer)). Left out: the flat drawer, unchanged. Hoist or memo it |
 | `settingsOverrides` | both | `[{ key, path }]`, shown above the built-in items in the settings menu |
 | `notifications` | both | `{ count, onClick }` — the bell shows only when this is given **and** `access.menus` contains `Notifications`; a count above 9 shows `9+` |
+| `tasks` | both | `{ count, urgent?, onClick }` — the **Tasks** button beside the bell: what waits for this person to *do* (approve, answer, fill in), kept apart from notifications (things to know). Its badge is the count (`9+` above 9), red when `urgent`; shown whenever this is given |
 | `push` | both | `{ apiBase, workerUrl?, prompt? }` — **Notifications on this device** in the settings menu (and, with `prompt`, a card asking to turn them on): where the app mounted [`@xeplr/push`](https://www.npmjs.com/package/@xeplr/push)'s routes (e.g. `'/api/push'`). Left out: no switch. See [Push notifications](#push-notifications-on-this-device) |
 | `logo` | both | image URL: the top bar's logo, the open drawer's mark (the phone bar shows it beside ☰). **Left out: the xeplr X** (`XEPLR_MARK`, exported), so no app has an empty corner |
 | `expandedLogo` | drawer | image URL shown when expanded |

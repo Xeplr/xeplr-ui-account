@@ -1,6 +1,7 @@
 import { memo } from 'react';
 import AccountMenu from './AccountMenu.jsx';
 import NotificationsBell from './NotificationsBell.jsx';
+import TasksButton from './TasksButton.jsx';
 import './nav.css';
 
 // The (default, swappable via NavPage's `design` prop) top bar: 10% / 80% / 10%
@@ -12,7 +13,7 @@ import './nav.css';
 // plus the notifications bell when `notifications` is set.
 function NavTopSample({
   logo, navMiddle, homePath, onHome,
-  user, accountItems, notifications, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
+  user, accountItems, notifications, tasks, accountOpen, toggleAccount, closeAccount, accountRef, logout, push, themeChoice
 }) {
   return (
     <header className="xeplr-nav xeplr-nav-top">
@@ -37,6 +38,7 @@ function NavTopSample({
       </div>
       <div className="xeplr-nav-middle">{navMiddle}</div>
       <div className="xeplr-nav-right">
+        <TasksButton tasks={tasks} />
         <NotificationsBell notifications={notifications} />
         <AccountMenu
           user={user} accountItems={accountItems}

@@ -725,3 +725,6 @@ button.xeplr-nav-drawer-section-head:hover { background: var(--xeplr-bg-hover); 
   .xeplr-push-prompt { flex-direction: column; align-items: stretch; }
   .xeplr-push-prompt-actions { justify-content: flex-end; }
 }
+
+/* The Tasks button (TasksButton.jsx) is a bell-shaped button; urgent makes its badge red. */
+.xeplr-nav-badge.is-urgent { background: var(--xeplr-danger, #dc2626); }
