@@ -413,9 +413,11 @@ setActiveScope('l1', { id: 'acme-co', name: 'Acme Co' })   // every authFetch no
 
 Call `registerMTs(slots)` once at boot with **the same shape** passed to `@xeplr/db`'s `registerMTs` on the API. Nothing shares it at runtime, so keep one literal config in your app and import it into both entry points so they cannot drift. Levels `l1`–`l4` are read; headers are lowercased. It only tells `authFetch` which header to send — it validates nothing.
 
+**`perTab: true`** on a level keeps its active value **per browser tab** (`sessionStorage`) instead of per browser (`localStorage`). Use it for a level each page sets for itself, like the project a tab has open (`l2: { name: 'projectId', header: 'x-project-id', perTab: true }`), so two tabs on two projects never send each other's. A new tab starts without it; the other levels are shared as before. `clearActiveScope()` clears both.
+
 | export | what it does |
 |---|---|
-| `getActiveScope(level)` / `setActiveScope(level, scope)` | the active value per level, in `localStorage` (`xeplr:activeScope:<level>`); `authFetch` sends its `id`. `null` removes it. |
+| `getActiveScope(level)` / `setActiveScope(level, scope)` | the active value per level, in `localStorage` (`xeplr:activeScope:<level>`; `sessionStorage` for a `perTab` level); `authFetch` sends its `id`. `null` removes it. |
 | `clearActiveScope(level?)` | one level, or every level when omitted (`logout` does this) |
 | `getLastScope(level)` / `setLastScope(level, scope)` | the signed-in user's last value per level (`xeplr:lastScope:<level>`, stored with its owner), **not** cleared by `clearActiveScope` or logout — so an app can offer to resume after signing in. Given back only to the user who set it. |
 | `activeScopeOwner()` | the user id the active scope was set by, or `null` |
