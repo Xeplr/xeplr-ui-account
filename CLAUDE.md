@@ -13,7 +13,7 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
   `signedFetch()` (token, MT headers, `X-New-Token`, 401 → refresh → retry once, 403 `NOT_A_MEMBER` → drop scope),
   unauthenticated `request()` and every `/auth/api/*` call (`loginUser`, `verifySecondStep`, `getMe`, `uploadAvatar`, …).
 - `src/token.js` — localStorage keys `accessToken`, `refreshToken`, `user`, `xeplrTrustToken`; `clearAuth()`.
-- `src/mt.js` — `registerMTs()` (same shape as `@xeplr/db`), `getMtConfig()`: which header per level l1–l4.
+- `src/mt.js` — `registerMTs()` (same shape as `@xeplr/db`, plus `perTab`), `getMtConfig()`: which header per level l1–l4. `activeScope.js` `storeOf(level)`: a `perTab` level in sessionStorage (`test/perTabScope.test.js`).
 - `src/activeScope.js` — `get/setActiveScope(level)`, `clearActiveScope()`, `get/setLastScope()`, `activeTenants()`,
   `activeScopeOwner()`, `SCOPE_CHANGED_EVENT` (window event). Keys `xeplr:activeScope:<level>`, owner-stamped.
 - `src/scopeChoice.js` (`createScopeChoice`, `scopeChosen`; default lists `/api/tenants/<key>`) + `src/useScopeChoice.js`.

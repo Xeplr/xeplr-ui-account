@@ -1,4 +1,13 @@
 import { getUser } from './token.js';
+import { getMtConfig } from './mt.js';
+
+/** Where a level's active value is kept: this tab's for a perTab level, else the browser's. */
+function storeOf(level) {
+  try {
+    var slot = getMtConfig().slots[level];
+    return slot && slot.perTab ? sessionStorage : localStorage;
+  } catch (e) { return localStorage; }
+}
 
 const STORAGE_PREFIX = 'xeplr:activeScope:';
 // Who set the active scope. A browser outlives a person: sign out, register
@@ -45,7 +54,7 @@ function announce(level) {
  */
 export function getActiveScope(level) {
   try {
-    const raw = localStorage.getItem(STORAGE_PREFIX + level);
+    const raw = storeOf(level).getItem(STORAGE_PREFIX + level);
     return raw ? JSON.parse(raw) : null;
   } catch (e) {
     return null;
@@ -55,8 +64,8 @@ export function getActiveScope(level) {
 export function setActiveScope(level, scope) {
   const before = (getActiveScope(level) || {}).id || null;
   try {
-    if (scope) localStorage.setItem(STORAGE_PREFIX + level, JSON.stringify(scope));
-    else localStorage.removeItem(STORAGE_PREFIX + level);
+    if (scope) storeOf(level).setItem(STORAGE_PREFIX + level, JSON.stringify(scope));
+    else storeOf(level).removeItem(STORAGE_PREFIX + level);
     const owner = currentUserId();
     if (scope && owner) localStorage.setItem(OWNER_KEY, owner);
   } catch (e) {}
@@ -120,11 +129,15 @@ export function clearActiveScope(level) {
   }
   try {
     var keys = [];
-    for (var i = 0; i < localStorage.length; i++) {
-      var key = localStorage.key(i);
-      if (key && key.indexOf(STORAGE_PREFIX) === 0) keys.push(key);
-    }
-    keys.forEach(function(key) { localStorage.removeItem(key); });
+    [localStorage, typeof sessionStorage !== 'undefined' ? sessionStorage : null].forEach(function(store) {
+      if (!store) return;
+      var mine = [];
+      for (var i = 0; i < store.length; i++) {
+        var key = store.key(i);
+        if (key && key.indexOf(STORAGE_PREFIX) === 0) mine.push(key);
+      }
+      mine.forEach(function(key) { store.removeItem(key); if (keys.indexOf(key) === -1) keys.push(key); });
+    });
     localStorage.removeItem(OWNER_KEY);
     keys.forEach(function(key) { announce(key.slice(STORAGE_PREFIX.length)); });
   } catch (e) {}

@@ -9,6 +9,11 @@
 //     l2: { name: 'workspaceId', header: 'x-workspace-id' }
 //   });
 //
+// `perTab: true` keeps that level's active value per browser tab
+// (sessionStorage) instead of per browser: a level each page sets for itself,
+// like the project a tab has open, so two tabs on two projects never send
+// each other's.
+//
 // This only teaches api.js's authFetch which header to attach for each level
 // (read from activeScope.js) — it doesn't validate anything itself.
 
@@ -21,6 +26,7 @@ export function registerMTs(config) {
   SLOT_KEYS.forEach(function(key) {
     if (config[key]) {
       slots[key] = { name: config[key].name, header: String(config[key].header).toLowerCase() };
+      if (config[key].perTab) slots[key].perTab = true;
     }
   });
   _config = { slots: slots };
