@@ -97,11 +97,13 @@ A custom theme is a class with the same variables — `.xeplr-theme-corporate { 
 | `resendActivation` | `/auth/resend-activation` | public |
 | `acceptInvite` | `/auth/accept-invite` | public — where `@xeplr/auth`'s invite emails point (`AUTH_INVITE_URL`) |
 | `google` | `/auth/google` | public — where Google sends people back after "Continue with Google"; `@xeplr/auth`'s redirect address is this path on the activation page's site |
+| `sso` | `/auth/sso` | public — where a company's own system sends people to sign in (`@xeplr/auth`'s `/sso/sign-in` answers this path on the activation page's site) |
 | `profile` | `/auth/profile` | account |
 | `changePassword` | `/auth/change-password` | account |
 | `userRoles` | `/auth/admin/user-roles` | admin |
 | `accessMatrix` | `/auth/admin/access-matrix` | admin |
 | `masterSettings` | `/auth/admin/master-settings` | admin |
+| `ssoAdmin` | `/auth/admin/sso` | admin — single sign-on: the company's keys and calls; the Super Admin's switch per company |
 
 Public pages are open and never wrapped in the layout. Account and admin pages require sign-in (`ProtectedRoute`); with `opts.layout` they are nested under that element, which must render an `<Outlet />`. The admin group only requires sign-in here — gate it further with an override.
 
@@ -593,6 +595,20 @@ When the server offers Google (`@xeplr/auth` 1.13: `AUTH_LOGIN_METHODS` has `goo
 
 **Not on phones yet.** `NativeSignIn` does not offer Google: Google sends people back to a web address, and a phone app needs its own return (a deep link) and Google client. Planned separately.
 
+### Company single sign-on
+
+A company's own system (an HR system, an intranet) adds its people and signs them in with a key that belongs to the company (`@xeplr/auth` 1.16: README → Company SSO). Two pages here:
+
+**`/auth/sso` — the sign-in.** The company's system asks auth for a one-time ticket and sends the browser to `/auth/sso?ticket=…` (`SsoSignInPage`, in `authRoutes()`). The page hands the ticket to auth **once** (React's double effect and a refresh do not resend it) and takes it off the address bar. Tokens → signed in, and the company (and workspace, when the company's system named one) the ticket was made for is opened (`openLanding`): the person lands there, not in whatever the browser last had open. A workspace already open in that same company stays open; another company's is closed. A second step → asked on that page. A refusal → its reason (expired or used, switched off) and **Sign in another way**. The design gets the sign-in controller's props plus `ssoStatus` (`working`, `second`, `failed`, `nothing`, `done`) and `signInPath`; the controller is `useSsoSignInController`.
+
+**`/auth/admin/sso` — Single sign-on** (`SsoAdminPage`, an Admin tab; controller `useSsoAdminController`, design `SsoAdminSample`):
+- **The company's admin**, in the open company: whether SSO is on; its keys — **Make a key** (the key is shown **once**, with Copy), **Revoke**; at most two live; and the recent calls made with them, in words ("Register a person", "Refused (SSO_OFF) — 403").
+- **The Super Admin**, above that: every company with its **on/off** switch and **its own code** — a dropdown of the company code loaded on the server (`sso.provider` names), or none. A linked name not loaded is marked: its calls are refused.
+
+Props: `listCompanies` — `() → Promise<[{ id, name }]>`, the app's companies for the Super Admin's list (without it: the open company and the companies auth already holds); `companyLabel` (default `'Company'`). Pass them through `authRoutes({ ssoAdmin: { props: { listCompanies } } })`.
+
+**Turn SSO on in `@xeplr/auth` only with this version or newer.** An older app has no `/auth/sso` page, so a company's sign-in would land on a page that does not exist.
+
 ### Where you are lives in the URL
 
 The admin pages are routes of their own, so the tab you are on and the row you are editing are places: they are read from and written to the URL's query, and a refresh or a shared link lands on the same screen.
@@ -628,6 +644,8 @@ Each page (except activate and not-activated) checks its rendered design three s
 | `SECURITY_RULES` | `#xeplr-security` (the root, present even when the server offers nothing to show) |
 | `LOGIN_GOOGLE_RULE` | `#xeplr-google` — added by `LoginPage` only while the server offers Google and the first step shows (a rule's `when()`, asked at check time) |
 | `GOOGLE_SIGN_IN_RULES` | `#xeplr-google-signin` (the root of the page Google sends people back to) |
+| `SSO_SIGN_IN_RULES` | `#xeplr-sso-signin` (the root of the page a company's system sends people to) |
+| `SSO_ADMIN_RULES` | `#xeplr-sso-admin`, `#xeplr-sso-key-name`, `#xeplr-sso-make-key` |
 | `SIGN_IN_WAYS_RULES` | `#xeplr-sign-in-ways` (the root, present even when there is nothing to show) |
 | `USER_ROLES_MATRIX_RULES` | `#xeplr-admin-user-search`, `[role="grid"]`, `#xeplr-admin-new-role` |
 | `ACCESS_MATRIX_RULES` | `#xeplr-admin-access-search`, `[role="tablist"]`, `#xeplr-admin-access-scope` (the Applies-to radiogroup) |
@@ -674,6 +692,10 @@ Unauthenticated calls go straight to `fetch`; the rest use `authFetch`. All reso
 | `verifySecondStep({ ticket, method, code, trustDevice })` | `POST /auth/api/login/second-step/verify` → tokens (+ `trustToken`) |
 | `startGoogleSignIn()` | `GET /auth/api/login/google/start` → `{ url }` (Google's page) |
 | `finishGoogleSignIn({ code, state, trustToken? })` | `POST /auth/api/login/google` → tokens or `{ secondStep }` |
+| `redeemSsoTicket({ ticket, trustToken? })` | `POST /auth/api/sso/redeem` → tokens or `{ secondStep }`, with `{ company, landing }` |
+| `getSsoKeys()`, `makeSsoKey(name)`, `revokeSsoKey(id)`, `getSsoCalls(limit?)` | `/auth/api/admin/sso/keys`, `/calls` — the open company's (`ssoAdmin.js`) |
+| `getSsoCompanies()`, `setSsoCompany(companyId, { enabled?, provider? })` | `/auth/api/admin/sso/companies` — the Super Admin's |
+| `openLanding({ company, landing })` | makes the ticket's company and workspace the active scope (only levels registered with `registerMTs`) |
 | `getSignInWays()`, `setFirstPassword({ newPassword })`, `unlinkSignInWay('google')` | `/auth/api/sign-in-ways`, `/set-password`, `DELETE /sign-in-ways/:provider` (auth) — my ways in |
 | `getTwoFactor()`, `startAuthenticator({ issuer })`, `confirmAuthenticator({ code })`, `chooseTwoFactorMethod({ method })` | `/auth/api/two-factor…` (auth) — my second step |
 | `requestPhoneCode({ phoneNumber })`, `verifyPhoneCode({ code })` | `/auth/api/request-phone-otp`, `/verify-phone-otp` (auth) |
@@ -747,6 +769,8 @@ npm test        # node --test test/*.test.js
 npx playwright install chromium-headless-shell   # once
 npm run test:phone
 ```
+
+`test/companySso.test.js` checks what the SSO calls send (a local recorder standing in for `@xeplr/auth`): redeem carries no token, the admin calls carry it and the open company; where a sign-in lands (`openLanding`); the admin page's words; and that the designs carry their rules' ids and `/auth/sso` is a public route. The flows run against `@xeplr/auth` in its own `companySso.test.js`.
 
 `test/googleSignIn.test.js` checks what the Google calls send (a local recorder standing in for `@xeplr/auth`): the start and the return carry no token, the ways-in calls do, and `/auth/google` is in the route table. The flow itself is tested in `@xeplr/auth` (`googleSignIn.test.js`), and was run end to end in a browser (the real auth routes on Postgres and Redis, these pages through Vite, Google's page and endpoints stood in) before 1.11.
 

@@ -1,10 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { raiseSnackbar } from '@xeplr/ui-utils';
-import { loginUser, getSignInOptions, requestSignInCode, verifySignInCode, sendSecondStepCode, verifySecondStep, startGoogleSignIn, finishGoogleSignIn } from './api.js';
+import { loginUser, getSignInOptions, requestSignInCode, verifySignInCode, sendSecondStepCode, verifySecondStep, startGoogleSignIn, finishGoogleSignIn, redeemSsoTicket } from './api.js';
 import { setToken, setRefreshToken, getTrustToken, setTrustToken } from './token.js';
 import { useAccess } from './AccessContext.jsx';
 import { consumeReturnTo } from './returnTo.js';
+import { openLanding } from './ssoLanding.js';
 
 // THE WAYS IN, as the server offers them (@xeplr/auth GET /sign-in-options):
 //
@@ -41,6 +42,9 @@ export function useLoginController(options = {}) {
   const [signInOptions, setSignInOptions] = useState(DEFAULT_OPTIONS);
   const [codeSent, setCodeSent] = useState(false);
   const [secondStep, setSecondStep] = useState(null);
+  // Where a company's sign-in asked to open (company + workspace), kept
+  // through a second step and opened once signed in.
+  const landingRef = useRef(null);
   const [trustDevice, setTrustDevice] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -97,6 +101,7 @@ export function useLoginController(options = {}) {
     setRefreshToken(result.refreshToken);
     if (result.trustToken) setTrustToken(result.trustToken);
     if (accessCtx) accessCtx.onLogin(result);
+    if (landingRef.current) { openLanding(landingRef.current); landingRef.current = null; }
     onSuccess(result);
   }
 
@@ -181,6 +186,17 @@ export function useLoginController(options = {}) {
     });
   }
 
+  /** A company's one-time ticket (the /auth/sso page): tokens, a second step, or the reason it failed. */
+  async function finishSso(ticket) {
+    await run(async function() {
+      var result = await redeemSsoTicket({ ticket: ticket, trustToken: getTrustToken() });
+      if (result && (result.company || (result.landing && Object.keys(result.landing).length))) {
+        landingRef.current = { company: result.company || null, landing: result.landing || {} };
+      }
+      finish(result);
+    });
+  }
+
   /** In the second step: switch to the authenticator app (nothing to send). */
   function switchToAuthenticator() {
     setError('');
@@ -220,5 +236,6 @@ export function useLoginController(options = {}) {
     googleOn,
     signInWithGoogle,
     finishGoogle,
+    finishSso,
   };
 }

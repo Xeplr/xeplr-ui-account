@@ -1,0 +1,18 @@
+/* Single sign-on admin page (SsoAdminSample). Colours from --xeplr-* tokens. */
+.xeplr-sso-section { margin-bottom: 28px; }
+.xeplr-sso-section h3 { margin: 0 0 6px; font-size: 15px; color: var(--xeplr-text-primary); }
+.xeplr-sso-table { width: 100%; }
+.xeplr-sso-table th, .xeplr-sso-table td { text-align: left; padding: 8px 10px; }
+.xeplr-sso-switch { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.xeplr-sso-warn { margin-top: 4px; font-size: 12px; color: var(--xeplr-warning); }
+.xeplr-sso-ok { color: var(--xeplr-success); }
+.xeplr-sso-refused { color: var(--xeplr-danger); }
+.xeplr-sso-newkey {
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 4px;
+  background: var(--xeplr-info-bg); border: 1px solid var(--xeplr-info-border); color: var(--xeplr-text-primary);
+}
+.xeplr-sso-newkey-row { display: flex; gap: 8px; align-items: center; flex-wrap: nowrap; }
+.xeplr-sso-newkey-row code {
+  flex: 1; min-width: 0; overflow-x: auto; white-space: nowrap; padding: 6px 8px; border-radius: 4px;
+  background: var(--xeplr-input-bg); border: 1px solid var(--xeplr-input-border); font-size: 13px;
+}

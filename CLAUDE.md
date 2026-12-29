@@ -32,6 +32,8 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
 - Feature → controller → design → rules → page:
   - Sign-in: `useLoginController` (steps first/code/second; `googleOn`, `signInWithGoogle`, `finishGoogle`) → `LoginDesigns.jsx` (`LoginDesign1–5`), `LoginSample`/`LoginForm` (+ `GoogleButton`) → `LOGIN_RULES` + `LOGIN_GOOGLE_RULE` (with `when`) → `LoginPage` (`design` = component or 1–5)
   - Back from Google (`/auth/google`): `useGoogleSignInController` (wraps the login controller; sends code+state once via module `_sent`) → `GoogleSignInSample` → `GOOGLE_SIGN_IN_RULES` → `GoogleSignInPage`
+  - Company SSO sign-in (`/auth/sso?ticket=`): `useSsoSignInController` (wraps the login controller → `finishSso(ticket)` → `redeemSsoTicket`; ticket sent once via `_sent`) → `SsoSignInSample` → `SSO_SIGN_IN_RULES` → `SsoSignInPage`; the login controller's `landingRef` → `ssoLanding.js` `openLanding()` after `onLogin` (company + workspace → active scope)
+  - Single sign-on admin (`/auth/admin/sso`, `ADMIN_PAGES` key `sso`): `useSsoAdminController` (props `listCompanies`, `companyLabel`) over `ssoAdmin.js` (calls + pure `companyRows`, `providerOptions`, `callRow`, `ssoErrorWords`) → `SsoAdminSample` (+ `sso.css`) → `SSO_ADMIN_RULES` → `SsoAdminPage`
   - Register / Forgot / Reset / Activate / Resend / Accept invite: `use<Name>Controller` → `<Name>Sample.jsx` → `<NAME>_RULES` → `<Name>Page`; `NotActivatedPage` has no controller
   - Account: `useChangePasswordController`, `useProfileController`, `useSignInSecurityController` (2FA, QR), `useSignInWaysController` (password set?, Google linked, first password, unlink) → `ChangePasswordSample`, `ProfileSample`, `SignInSecuritySample`, `SignInWaysSample` → `ProfilePage` also embeds ways (`SignInWaysPage`) + security
   - Admin: `useUserRolesController` (+ people: `membersModel.js` — `workspaceLabel`/`companyLabel` name the places, `adminApi.js` addMember/getMemberships/removeMembership) → `UserRolesMatrixSample` (`AddPerson`, `Places`); `useAccessMatrixController` (biggest) → `AccessMatrixSample`; `useMasterSettingsController` → `MasterSettingsSample`; tabs in `AdminTabs.jsx`
@@ -75,6 +77,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 - `NOT_A_MEMBER` 403: scope cleared, GET retried without it; writes are not retried.
 - MT headers are lowercased in `registerMTs()`; frontend config must match the backend's `registerMTs` literally.
 - `useDesignValidator` here only `console.warn`s, after 3 s, and not in production — it does not block (unlike ui-utils' `useDesignCheck`). A rule's `when()` is asked at check time (rules are captured at mount).
+- `/auth/sso` is public too: auth's `/sso/sign-in` url is that path on the activation page's site — renaming it breaks company sign-in.
 - `/auth/google` is a public `MANIFEST` entry: auth's Google redirect address is that path on the activation page's site — renaming it breaks Google sign-in for every app.
 - `@xeplr/ui-utils` is a dependency (`raiseSnackbar`, `src/url/useUrlState.js` for admin screens); keep the `^` range compatible.
 - `@xeplr/ui-factory` and `react-native` are optional peers — only `native/` imports them; never import native code from `src/index.js`.
@@ -83,7 +86,7 @@ Scope change: `setActiveScope()` → `SCOPE_CHANGED_EVENT` → `AccessProvider` 
 ## Test
 - `npm test` = `node --test test/*.test.js`. No env needed: HTTP tests start local `node:http` servers standing in for
   `@xeplr/auth` (`renewSession`, `authFetchBody`, `authFetchFile`, `authEventStream`, `signInSteps`, `signupApi`,
-  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`, `googleSignIn`, `members`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
+  `scopedAccess`, `staleScope`, `scopeChoice`, `nativeSessionFlow`, `googleSignIn`, `companySso`, `members`); pure: `accessStates`, `adminUrlState`, `menuLabels`, `navGroups`,
   `push`, `pushFlow` (stand-in browser), `nativeSession`, `themes` (every theme has every variable; text contrast ≥ 4.5).
 - `npm run test:phone` = `node test/phone.check.js`: real Chromium via Playwright on the `dev/` app (phones, and desktop: ☰, click-outside closes, `?nologo` → the xeplr mark, Theme: pick Sand, survives reload) (run
   `npx playwright install chromium-headless-shell` once). Not part of `npm test`.

@@ -604,6 +604,14 @@ export function startGoogleSignIn() {
 }
 
 /** { code, state } from Google's return to /auth/google → tokens, or { secondStep } like loginUser. */
+/** A company's one-time sign-in ticket (/auth/sso?ticket=…) → tokens, or { secondStep }; also { company, landing }. */
+export function redeemSsoTicket({ ticket, trustToken }) {
+  return request('/auth/api/sso/redeem', {
+    method: 'POST',
+    body: JSON.stringify({ ticket, trustToken: trustToken || undefined }),
+  });
+}
+
 export function finishGoogleSignIn({ code, state, trustToken }) {
   return request('/auth/api/login/google', {
     method: 'POST',

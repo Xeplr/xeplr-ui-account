@@ -76,6 +76,17 @@ export var LOGIN_RULES = [
 // "Continue with Google" button — LoginPage adds this rule with a `when`.
 export var LOGIN_GOOGLE_RULE = { id: 'xeplr-google', label: '"Continue with Google" button (the server offers google)' };
 
+// The page a company's system sends people to (/auth/sso).
+export var SSO_ADMIN_RULES = [
+  { id: 'xeplr-sso-admin', label: 'Single sign-on page root (id="xeplr-sso-admin")' },
+  { id: 'xeplr-sso-key-name', label: 'Key name input (id="xeplr-sso-key-name")' },
+  { id: 'xeplr-sso-make-key', label: '"Make a key" button (id="xeplr-sso-make-key")' }
+];
+
+export var SSO_SIGN_IN_RULES = [
+  { id: 'xeplr-sso-signin', label: 'Company sign-in root (id="xeplr-sso-signin")' }
+];
+
 // The page Google sends people back to (/auth/google).
 export var GOOGLE_SIGN_IN_RULES = [
   { id: 'xeplr-google-signin', label: 'Google sign-in root (id="xeplr-google-signin")' }
