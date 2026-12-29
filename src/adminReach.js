@@ -8,7 +8,7 @@
 // refuses them anyway; these say so on screen first, with the reason, so a
 // click never fails for a rule the page could have shown.
 
-import { ADMIN_PAGES } from './adminPaths.js';
+import { adminPageList } from './adminPaths.js';
 
 export var SUPER_ADMIN = 'Super Admin';
 
@@ -19,7 +19,8 @@ export function isSuperAdminOf(access) {
 
 /** The admin tabs to show: Master Settings (the catalog, every company's) is the Super Admin's. */
 export function adminPagesFor(superAdmin) {
-  return superAdmin ? ADMIN_PAGES : ADMIN_PAGES.filter(function(p) { return p.key !== 'masterSettings'; });
+  var all = adminPageList();
+  return superAdmin ? all : all.filter(function(p) { return p.key !== 'masterSettings' && !p.superAdminOnly; });
 }
 
 /** A role every company shares: generic ('*', or older rows with no company), or a system role. */

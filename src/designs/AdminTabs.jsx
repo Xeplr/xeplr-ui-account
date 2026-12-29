@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { ADMIN_PAGES } from '../adminPaths.js';
+import { adminPageList } from '../adminPaths.js';
 import './admin.css';
 
 /**
@@ -11,7 +11,7 @@ import './admin.css';
 export default function AdminTabs({ pages }) {
   return (
     <nav className="xeplr-admin-pages" aria-label="Admin pages">
-      {(pages || ADMIN_PAGES).map(function(page) {
+      {(pages || adminPageList()).map(function(page) {
         return (
           <NavLink key={page.key} to={page.path} end
             className={function(s) { return 'xeplr-admin-page-link' + (s.isActive ? ' xeplr-admin-page-link-active' : ''); }}>

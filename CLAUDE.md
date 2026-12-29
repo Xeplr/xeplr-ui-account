@@ -21,7 +21,7 @@ by `designs/index.js`) · rules `src/validateDesign.js` (`*_RULES`) · pages `sr
   `hasPage/hasApi/hasMenu/hasElement/hasRole`), `useAccess()`, `useAccessStrict()`.
 - `src/ProtectedRoute.jsx` (`page`/`roles` → `Navigate`, saves return path), `src/AccessGuard.jsx`, `src/returnTo.js`.
 - `src/authRoutes.jsx` — `MANIFEST` (key → path → Page → public/account/admin), `authRoutes(overrides)`, `authPath(key)`;
-  admin paths come from `src/adminPaths.js` → `ADMIN_PAGES`.
+  admin paths come from `src/adminPaths.js` → `ADMIN_PAGES`; an app's own tabs via `addAdminPage()` → `adminPageList()` (read by `adminReach.adminPagesFor` and `AdminTabs`).
 - `src/navGroups.js` — drawer layout, no React: `layoutDrawer(items, drawerGroups)` → `{ sections, bottom }` (flat when no groups;
   `pin: 'bottom'` → bottom slot), `filterDrawerItems`, fold state (`isSectionOpen`, `toggleSection`, `read/writeSectionsOpen`, key
   `xeplr-nav-groups-open`), `initialDrawerOpen`/`writeDrawerOpen` (grouped drawer starts open+docked, key `xeplr-nav-drawer-open`).
