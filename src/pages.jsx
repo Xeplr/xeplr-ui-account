@@ -11,12 +11,14 @@ import { useProfileController } from './useProfileController.js';
 import { useSignInSecurityController } from './useSignInSecurityController.js';
 import { useSignInWaysController } from './useSignInWaysController.js';
 import { useGoogleSignInController } from './useGoogleSignInController.js';
+import { useSsoSignInController } from './useSsoSignInController.js';
+import { useSsoAdminController } from './useSsoAdminController.js';
 import { useUserRolesController } from './useUserRolesController.js';
 import { useAccessMatrixController } from './useAccessMatrixController.js';
 import { useMasterSettingsController } from './useMasterSettingsController.js';
 import { useNavController } from './useNavController.js';
-import { LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, SignInWaysSample, GoogleSignInSample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, NavDrawer, NavFloatingSettings } from './designs/index.js';
-import { useDesignValidator, LOGIN_RULES, LOGIN_GOOGLE_RULE, GOOGLE_SIGN_IN_RULES, SIGN_IN_WAYS_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES, RESET_PASSWORD_RULES, RESEND_ACTIVATION_RULES, ACCEPT_INVITE_RULES, CHANGE_PASSWORD_RULES, PROFILE_RULES, SECURITY_RULES, USER_ROLES_MATRIX_RULES, ACCESS_MATRIX_RULES, MASTER_SETTINGS_RULES, NAV_RULES } from './validateDesign.js';
+import { LoginDesign1, LoginDesign2, LoginDesign3, LoginDesign4, LoginDesign5, RegisterSample, ForgotPasswordSample, ResetPasswordSample, ResendActivationSample, AcceptInviteSample, ActivateSample, NotActivatedSample, ChangePasswordSample, ProfileSample, SignInSecuritySample, SignInWaysSample, GoogleSignInSample, SsoSignInSample, SsoAdminSample, UserRolesMatrixSample, AccessMatrixSample, MasterSettingsSample, NavTopSample, NavDrawer, NavFloatingSettings } from './designs/index.js';
+import { useDesignValidator, LOGIN_RULES, LOGIN_GOOGLE_RULE, GOOGLE_SIGN_IN_RULES, SSO_SIGN_IN_RULES, SSO_ADMIN_RULES, SIGN_IN_WAYS_RULES, REGISTER_RULES, FORGOT_PASSWORD_RULES, RESET_PASSWORD_RULES, RESEND_ACTIVATION_RULES, ACCEPT_INVITE_RULES, CHANGE_PASSWORD_RULES, PROFILE_RULES, SECURITY_RULES, USER_ROLES_MATRIX_RULES, ACCESS_MATRIX_RULES, MASTER_SETTINGS_RULES, NAV_RULES } from './validateDesign.js';
 import PushPrompt from './designs/PushPrompt.jsx';
 
 /**
@@ -139,6 +141,24 @@ export function GoogleSignInPage({ design, ...props }) {
   var controller = useGoogleSignInController(props);
   var ref = useDesignValidator('GoogleSignInPage', GOOGLE_SIGN_IN_RULES);
   var View = design || GoogleSignInSample;
+  return <div ref={ref}><View {...controller} /></div>;
+}
+
+// Where a company's system sends people (/auth/sso?ticket=…). `design`
+// re-skins it; it receives the sign-in controller's props plus ssoStatus and signInPath.
+export function SsoSignInPage({ design, ...props }) {
+  var controller = useSsoSignInController(props);
+  var ref = useDesignValidator('SsoSignInPage', SSO_SIGN_IN_RULES);
+  var View = design || SsoSignInSample;
+  return <div ref={ref}><View {...controller} /></div>;
+}
+
+// Single sign-on (/auth/admin/sso): the company's keys and calls; the Super
+// Admin's per-company switch. Props: listCompanies, companyLabel (see the controller).
+export function SsoAdminPage({ design, ...props }) {
+  var controller = useSsoAdminController(props);
+  var ref = useDesignValidator('SsoAdminPage', SSO_ADMIN_RULES);
+  var View = design || SsoAdminSample;
   return <div ref={ref}><View {...controller} /></div>;
 }
 

@@ -11,8 +11,8 @@ test('adminReach', function() {
   assert.equal(r.isSuperAdminOf(ca), false);
   assert.equal(r.isSuperAdminOf(null), false, 'no AccessProvider: not the Super Admin');
 
-  assert.deepEqual(r.adminPagesFor(true).map(function(p) { return p.key; }), ['userRoles', 'accessMatrix', 'masterSettings']);
-  assert.deepEqual(r.adminPagesFor(false).map(function(p) { return p.key; }), ['userRoles', 'accessMatrix'], 'the catalog is the Super Admin\'s');
+  assert.deepEqual(r.adminPagesFor(true).map(function(p) { return p.key; }), ['userRoles', 'accessMatrix', 'masterSettings', 'sso']);
+  assert.deepEqual(r.adminPagesFor(false).map(function(p) { return p.key; }), ['userRoles', 'accessMatrix', 'sso'], 'the catalog is the Super Admin\'s; a company\'s keys are its admin\'s');
 
   var viewer = { id: 'v', name: 'Viewer', scope: 'company', mtId1: '*' };
   var old = { id: 'o', name: 'Old', scope: 'company', mtId1: null };

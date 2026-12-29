@@ -4,7 +4,7 @@ import { Route } from 'react-router-dom';
 import { ProtectedRoute } from './ProtectedRoute.jsx';
 import {
   LoginPage, RegisterPage, ForgotPasswordPage, ResetPasswordPage, ActivatePage,
-  ResendActivationPage, AcceptInvitePage, GoogleSignInPage,
+  ResendActivationPage, AcceptInvitePage, GoogleSignInPage, SsoSignInPage, SsoAdminPage,
   NotActivatedPage, ProfilePage, ChangePasswordPage,
   UserRolesPage, AccessMatrixPage, MasterSettingsPage
 } from './pages.jsx';
@@ -27,11 +27,14 @@ var MANIFEST = [
   { key: 'acceptInvite',   path: '/auth/accept-invite',         Page: AcceptInvitePage,   group: 'public' },
   // Where Google sends people back — @xeplr/auth's redirect address is this path on the activation page's site.
   { key: 'google',         path: '/auth/google',                Page: GoogleSignInPage,   group: 'public' },
+  // Where a company's system sends people — @xeplr/auth's /sso/sign-in url is this path on the activation page's site.
+  { key: 'sso',            path: '/auth/sso',                   Page: SsoSignInPage,      group: 'public' },
   { key: 'profile',        path: '/auth/profile',               Page: ProfilePage,        group: 'account' },
   { key: 'changePassword', path: '/auth/change-password',       Page: ChangePasswordPage, group: 'account' },
   { key: 'userRoles',      path: adminPath('userRoles'),      Page: UserRolesPage,      group: 'admin' },
   { key: 'accessMatrix',   path: adminPath('accessMatrix'),   Page: AccessMatrixPage,   group: 'admin' },
-  { key: 'masterSettings', path: adminPath('masterSettings'), Page: MasterSettingsPage, group: 'admin' }
+  { key: 'masterSettings', path: adminPath('masterSettings'), Page: MasterSettingsPage, group: 'admin' },
+  { key: 'ssoAdmin',       path: adminPath('sso'),            Page: SsoAdminPage,       group: 'admin' }
 ];
 
 function adminPath(key) { return ADMIN_PAGES.find(function (p) { return p.key === key; }).path; }
