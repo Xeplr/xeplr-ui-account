@@ -107,6 +107,11 @@ test('the Super Admin\'s list: every company of the app, with what auth holds; o
   assert.deepEqual(rows.map((r) => [r.name, r.enabled, r.provider, r.providerLoaded, r.liveKeys]),
     [['Acme', true, 'acme', false, 1], ['gone', true, null, true, 0], ['Zeta', false, null, true, 0]]);
   assert.deepEqual(providerOptions(['acme'], null).map((o) => o.value), ['', 'acme']);
+  // Names repeat: the code and maker tell them apart, and order them.
+  const { companyDetail } = await import('../src/ssoAdmin.js');
+  const twins = companyRows([], [{ id: 'b', name: 'xeplr labs', code: 'XL-9ZZZ', createdBy: 'ravi@x.test' }, { id: 'a', name: 'xeplr labs', code: 'XL-2M9D', createdBy: 'asha@x.test' }]);
+  assert.deepEqual(twins.map(companyDetail), ['XL-2M9D · made by asha@x.test', 'XL-9ZZZ · made by ravi@x.test']);
+  assert.equal(companyDetail({ code: null, createdBy: null }), '');
   assert.deepEqual(providerOptions([], 'old').map((o) => o.label), ['None — the common steps only', 'old (not loaded on this server)']);
 });
 
