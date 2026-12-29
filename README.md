@@ -105,6 +105,8 @@ A custom theme is a class with the same variables — `.xeplr-theme-corporate { 
 | `masterSettings` | `/auth/admin/master-settings` | admin |
 | `ssoAdmin` | `/auth/admin/sso` | admin — single sign-on: the company's keys and calls; the Super Admin's switch per company |
 
+**An app's own admin page** gets a tab beside these with `addAdminPage({ key, label, path, superAdminOnly? })`, called once at start-up. The app renders the page at `path` itself, and puts `<AdminTabs pages={adminPagesFor(isSuperAdminOf(access))} />` at its top so the tabs match. BI's Branding page is one.
+
 Public pages are open and never wrapped in the layout. Account and admin pages require sign-in (`ProtectedRoute`); with `opts.layout` they are nested under that element, which must render an `<Outlet />`. The admin group only requires sign-in here — gate it further with an override.
 
 ```jsx

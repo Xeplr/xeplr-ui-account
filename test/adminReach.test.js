@@ -36,3 +36,21 @@ test('adminReach', function() {
   assert.equal(r.sharedRolesNote(true), null);
   assert.match(r.sharedRolesNote(false), /Your company's own roles are yours/);
 });
+
+test('an app adds its own admin page: after ours, for every admin unless Super Admin only; ours cannot be taken over', async () => {
+  const paths = await import('../src/adminPaths.js');
+  const r = await import('../src/adminReach.js');
+  paths.addAdminPage({ key: 'branding', label: 'Branding', path: '/admin/branding' });
+  paths.addAdminPage({ key: 'audit', label: 'Audit', path: '/admin/audit', superAdminOnly: true });
+  paths.addAdminPage({ key: 'branding', label: 'Branding', path: '/admin/brand' });
+  try {
+    assert.deepEqual(r.adminPagesFor(true).map((p) => p.key), ['userRoles', 'accessMatrix', 'masterSettings', 'sso', 'branding', 'audit']);
+    assert.deepEqual(r.adminPagesFor(false).map((p) => p.key), ['userRoles', 'accessMatrix', 'sso', 'branding']);
+    assert.equal(paths.adminPageList().filter((p) => p.key === 'branding')[0].path, '/admin/brand', 'the same key again replaces it');
+    assert.throws(() => paths.addAdminPage({ key: 'sso', label: 'Mine', path: '/x' }), /one of ours/);
+    assert.throws(() => paths.addAdminPage({ key: 'x' }), /required/);
+  } finally {
+    paths.clearAdminPages();
+  }
+  assert.deepEqual(r.adminPagesFor(true).map((p) => p.key), ['userRoles', 'accessMatrix', 'masterSettings', 'sso']);
+});
