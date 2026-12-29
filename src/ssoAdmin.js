@@ -33,8 +33,9 @@ export function setSsoCompany(companyId, change) {
 }
 
 /**
- * The Super Admin's list: every company of the app (names from the app's own
- * list), with what auth holds for it. A company auth has never heard of is
+ * The Super Admin's list: every company of the app (names, and the code and
+ * maker that tell same-named ones apart, from the app's own list), with what
+ * auth holds for it. A company auth has never heard of is
  * off with no code. Companies only auth knows (deleted in the app, say) are
  * kept, named by their id.
  */
@@ -44,15 +45,20 @@ export function companyRows(serverRows, appCompanies) {
   var rows = (appCompanies || []).map(function(c) {
     var r = held[String(c.id)] || {};
     delete held[String(c.id)];
-    return { companyId: String(c.id), name: c.name || String(c.id), enabled: Boolean(r.enabled), provider: r.provider || null,
-      providerLoaded: r.providerLoaded !== false, liveKeys: r.liveKeys || 0 };
+    return { companyId: String(c.id), name: c.name || String(c.id), code: c.code || null, createdBy: c.createdBy || null,
+      enabled: Boolean(r.enabled), provider: r.provider || null, providerLoaded: r.providerLoaded !== false, liveKeys: r.liveKeys || 0 };
   });
   Object.keys(held).forEach(function(id) {
     var r = held[id];
-    rows.push({ companyId: id, name: id, enabled: Boolean(r.enabled), provider: r.provider || null,
+    rows.push({ companyId: id, name: id, code: null, createdBy: null, enabled: Boolean(r.enabled), provider: r.provider || null,
       providerLoaded: r.providerLoaded !== false, liveKeys: r.liveKeys || 0 });
   });
-  return rows.sort(function(a, b) { return a.name.localeCompare(b.name); });
+  return rows.sort(function(a, b) { return a.name.localeCompare(b.name) || String(a.code || '').localeCompare(String(b.code || '')); });
+}
+
+/** What tells a company apart from others of the same name: "XL-7K3Q · made by asha@…", or ''. */
+export function companyDetail(row) {
+  return [row && row.code, row && row.createdBy ? 'made by ' + row.createdBy : null].filter(Boolean).join(' · ');
 }
 
 /** The company code options: none, then each loaded name; a linked name not loaded is kept, marked. */

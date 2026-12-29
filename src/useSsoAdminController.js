@@ -3,7 +3,7 @@ import { useAccess } from './AccessContext.jsx';
 import { isSuperAdminOf, adminPagesFor } from './adminReach.js';
 import { getActiveScope } from './activeScope.js';
 import { getSsoKeys, makeSsoKey, revokeSsoKey, getSsoCalls, getSsoCompanies, setSsoCompany,
-  companyRows, providerOptions, callRow, ssoErrorWords, keyNameProblem } from './ssoAdmin.js';
+  companyRows, companyDetail, providerOptions, callRow, ssoErrorWords, keyNameProblem } from './ssoAdmin.js';
 
 /**
  * SINGLE SIGN-ON, the admin page (/auth/admin/sso).
@@ -13,7 +13,7 @@ import { getSsoKeys, makeSsoKey, revokeSsoKey, getSsoCalls, getSsoCompanies, set
  * and the calls made with them.
  * The Super Admin, besides: every company's switch and its company code.
  *
- * @param props.listCompanies   () → Promise<[{ id, name }]>: the app's companies, for the Super Admin's
+ * @param props.listCompanies   () → Promise<[{ id, name, code?, createdBy? }]>: the app's companies, for the Super Admin's
  *                              list. Without it: the open company and those auth already holds.
  * @param props.companyLabel    what a company is called ('Company'); default 'Company'
  */
@@ -139,6 +139,7 @@ export function useSsoAdminController(props = {}) {
     // the Super Admin's
     isSuperAdmin: superAdmin,
     companies: companies,
+    companyDetail: companyDetail,
     providerOptions: function(current) { return providerOptions(providers, current); },
     switchCompany: function(companyId, on) { return changeCompany(companyId, { enabled: on }); },
     linkProvider: function(companyId, name) { return changeCompany(companyId, { provider: name || null }); },

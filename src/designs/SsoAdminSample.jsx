@@ -43,7 +43,10 @@ function Companies(p) {
             var busy = p.busy === 'company:' + c.companyId;
             return (
               <tr key={c.companyId}>
-                <td>{c.name}</td>
+                <td>
+                  <div>{c.name}</div>
+                  {p.companyDetail(c) && <div className="xeplr-sso-detail">{p.companyDetail(c)}</div>}
+                </td>
                 <td>
                   <label className="xeplr-sso-switch">
                     <input type="checkbox" checked={c.enabled} disabled={busy}

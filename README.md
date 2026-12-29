@@ -605,7 +605,7 @@ A company's own system (an HR system, an intranet) adds its people and signs the
 - **The company's admin**, in the open company: whether SSO is on; its keys — **Make a key** (the key is shown **once**, with Copy), **Revoke**; at most two live; and the recent calls made with them, in words ("Register a person", "Refused (SSO_OFF) — 403").
 - **The Super Admin**, above that: every company with its **on/off** switch and **its own code** — a dropdown of the company code loaded on the server (`sso.provider` names), or none. A linked name not loaded is marked: its calls are refused.
 
-Props: `listCompanies` — `() → Promise<[{ id, name }]>`, the app's companies for the Super Admin's list (without it: the open company and the companies auth already holds); `companyLabel` (default `'Company'`). Pass them through `authRoutes({ ssoAdmin: { props: { listCompanies } } })`.
+Props: `listCompanies` — `() → Promise<[{ id, name, code?, createdBy? }]>`, the app's companies for the Super Admin's list (names repeat: `code` and `createdBy` show under each name — `companyDetail()`) (without it: the open company and the companies auth already holds); `companyLabel` (default `'Company'`). Pass them through `authRoutes({ ssoAdmin: { props: { listCompanies } } })`.
 
 **Turn SSO on in `@xeplr/auth` only with this version or newer.** An older app has no `/auth/sso` page, so a company's sign-in would land on a page that does not exist.
 

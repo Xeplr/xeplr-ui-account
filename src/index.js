@@ -43,7 +43,7 @@ export { useSignInWaysController } from './useSignInWaysController.js';
 export { useGoogleSignInController } from './useGoogleSignInController.js';
 export { useSsoSignInController } from './useSsoSignInController.js';
 export { useSsoAdminController } from './useSsoAdminController.js';
-export { getSsoKeys, makeSsoKey, revokeSsoKey, getSsoCalls, getSsoCompanies, setSsoCompany, companyRows, providerOptions, callRow, ssoErrorWords, keyNameProblem } from './ssoAdmin.js';
+export { getSsoKeys, makeSsoKey, revokeSsoKey, getSsoCalls, getSsoCompanies, setSsoCompany, companyRows, companyDetail, providerOptions, callRow, ssoErrorWords, keyNameProblem } from './ssoAdmin.js';
 export { openLanding } from './ssoLanding.js';
 export { useUserRolesController } from './useUserRolesController.js';
 export { useAccessMatrixController } from './useAccessMatrixController.js';
